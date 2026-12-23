@@ -2,8 +2,8 @@ using Kiln;
 
 namespace AncientReliquary;
 
-/// <summary>Admin commands, in chat or in the server console folder.</summary>
-public sealed class ReliquaryCommands(ReliquaryGuard guard)
+/// <summary>Chat commands. All but "open" are for admins and also work in the server console folder.</summary>
+public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool> openNearest, Logger log)
 {
     private bool _emptying;
 
@@ -16,13 +16,30 @@ public sealed class ReliquaryCommands(ReliquaryGuard guard)
             $"{i + 1}: at {World.Position(box)}, {Items.Read(box)?.UsedSlots} of {Items.Read(box)?.AvailableSlots} slots used"));
     }
 
+    /// <summary>A second way in, in case a game patch breaks opening the window from the box itself.</summary>
+    [Command("reliquary open", Description = "Opens the nearest Ancient Reliquary")]
+    private string Open(CommandContext c) =>
+        c.Source.Player is { } player && openNearest(player) ? "Opening." : throw new CommandException("No Ancient Reliquary is close enough.");
+
+    [Command("reliquary bigstacks", Description = "Lists stacks that would be cut if the mod were removed", Permission = CommandPermission.Admin)]
+    private string BigStacks()
+    {
+        List<string> found = StackSizes.Oversized();
+        return found.Count == 0 ? "No loaded container or online player holds a stack above the normal size." : string.Join("\n", found);
+    }
+
     [Command("reliquary empty", Description = "Moves everything from a box into the normal chests of its base", Permission = CommandPermission.Admin)]
     private async Task Empty(CommandContext c, int number = 1)
     {
         if (number < 1 || number > guard.Boxes.Count) throw new CommandException($"There is no box {number}. See /reliquary list.");
         if (_emptying) throw new CommandException("Already emptying a box. Wait for it to finish.");
         _emptying = true;
-        try { c.Reply(await EmptyBox.Run(guard.Boxes[number - 1])); }
+        try
+        {
+            string result = await EmptyBox.Run(guard.Boxes[number - 1]);
+            log.Info($"/reliquary empty {number}: {result}"); // the server console does not show late answers
+            c.Reply(result);
+        }
         finally { _emptying = false; }
     }
 }

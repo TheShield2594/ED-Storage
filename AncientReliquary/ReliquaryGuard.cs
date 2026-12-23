@@ -43,7 +43,7 @@ public sealed class ReliquaryGuard(Logger log)
         }
 
         HashSet<EntityId> wanted = [];
-        foreach (EntityId box in _boxes.Where(MayHoldItems))
+        foreach (EntityId box in _boxes.Where(b => World.Exists(b) && MayHoldItems(b))) // one may be gone since the last search
         {
             wanted.Add(box);
             if (OnlyAltarAround(box) is { } altar) wanted.Add(altar);
@@ -62,7 +62,7 @@ public sealed class ReliquaryGuard(Logger log)
     private void FindBoxes()
     {
         if (Spawn.Lookup(ReliquaryBlock.Template) is not { } template) return;
-        List<EntityId> found = [.. Spawn.Find(template.Id).Order()];
+        List<EntityId> found = [.. Spawn.Find(template.Id).OrderBy(e => e.Value)];
 
         foreach (EntityId gone in _boxes.Except(found)) log.Info($"Reliquary {gone} is gone.");
         foreach (EntityId added in found.Except(_boxes)) log.Info($"Reliquary {added} found, id {IdOf(added)}.");

@@ -1,3 +1,4 @@
+using AncientReliquary.Net;
 using Kiln;
 
 namespace AncientReliquary;
@@ -10,13 +11,15 @@ public sealed class ReliquaryServer : IDisposable
 
     private readonly ModContext _context;
     private readonly ReliquaryGuard _guard;
+    private readonly ReliquaryRequests _requests;
     private readonly List<IDisposable> _registered = [];
     private bool _dataChecked;
 
-    public ReliquaryServer(ModContext context)
+    public ReliquaryServer(ModContext context, Func<NetChannel?> channel)
     {
         _context = context;
         _guard = new ReliquaryGuard(context.Log);
+        _requests = new ReliquaryRequests(_guard, context.Log);
         context.Tick.Pre += OnStep;
 
         // Each may be switched off by a game patch. Then we say so and go on without it.
@@ -24,8 +27,14 @@ public sealed class ReliquaryServer : IDisposable
         Try("the message about a full box", () => [Events.On<BuildEvent>(OnBuild)]);
         Try("blocking the chest upgrade", () => [Events.On<ContainerActionEvent>(OnContainerAction)]);
         Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
-        Try("the /reliquary commands", () => Commands.RegisterAll(new ReliquaryCommands(_guard)));
+        Try("the /reliquary commands", () => Commands.RegisterAll(new ReliquaryCommands(_guard,
+            player => _requests.Nearest(player) is { } view && channel()?.SendTo(player, view) == true, context.Log)));
+        Try("forgetting players who left", () => [Events.On<NetPeerLeftEvent>(e => _requests.Forget(e.Peer))]);
     }
+
+    public void OnLook(LookRequest request, NetContext from) => _requests.OnLook(request, from);
+
+    public void OnMove(MoveRequest request, NetContext from) => _requests.OnMove(request, from);
 
     public void Dispose()
     {

@@ -90,7 +90,7 @@ The Nexus pages (281, 355, 421, 438) refused automated reading. Anything only st
 
 The game does not check distance or permission on transfers, so our server code must check both.
 
-**Crash limit:** the world file and the character file are saved separately. A crash between them can lose or duplicate whatever just moved. Kiln Auto Loot documents the same problem, and I found no way for a mod to remove it completely. We can narrow it by requesting a save (`Saves.Request`) after large transfers.
+**Crash limit:** the world file and the character file are saved separately. A crash between them can lose or duplicate whatever just moved. Kiln Auto Loot documents the same problem, and I found no way for a mod to remove it completely. The world saves itself every 30 seconds, so the gap is the same as for the game's own chests. We do not request extra saves: saving only the box sooner could turn a copy into a loss.
 
 ### Protecting a filled box
 
@@ -150,9 +150,12 @@ Keeping items out of our own data means a bug in our format cannot erase them. `
 Kiln can raise an item's stack limit, up to 65,535. (Docs)
 
 - **It applies everywhere, not only in our box.** The limit belongs to the item, so backpacks, chests and dropped stacks change too.
-- **Removing the mod trims stacks.** Without the raise, the game cuts an oversized stack down to its normal limit the next time that stack is touched. The rest is deleted.
+- **Starting without the raise deletes the extra items at once.** (Tested) Kiln's docs say a stack is cut when next touched. On our server the game cut them all while loading: 24 stacks of 1,000 logs became 250 each, and 18,000 logs were gone. This hits every chest in the world, and happens whenever the mod is missing, fails to load, or its number is lowered.
+- A character who carries big stacks into a world without the mod probably loses the extra too. Not tested.
 - While the server runs, Kiln guards against this, even if the mod is reloaded.
 - Another mod that changes stack sizes, such as Kiln Auto Loot, would compete with ours for the same setting.
+
+**So it is a server setting that is off by default** (`materialStackMultiplier`). With it on, 1,000-log stacks survived restarts, and `/reliquary empty` split them back to 250. `/reliquary bigstacks` lists what would be cut.
 
 Raising stacks also adds the most room for the least work: at 4 times the size, 120 slots hold what 480 did.
 
@@ -177,7 +180,7 @@ Ancient constructs live in Cinder's Cradle, around level 45 and up. The communit
 | What happens | Result (first row tested, the others from the docs) |
 |---|---|
 | Our mod is missing or fails to load, Kiln still runs | Loose items become "[Missing: ...]" placeholders and wait. **The placed box and its contents are left out of the world, and the next save makes that permanent.** Kiln first copies the world to `kiln/backups/new-build/<time>-missing-mods/` |
-| Stacks were raised and the mod is gone | Oversized stacks are cut to normal size when touched |
+| Stacks were raised and the mod is gone | Oversized stacks in every chest are cut to normal size while the world loads. The rest is deleted. (Tested) |
 | Kiln itself is gone | Nothing protects the box or its contents, and no copy is made |
 | Game update that Kiln does not support yet | Kiln may stay idle, which is the same as the row above |
 
@@ -208,6 +211,8 @@ Each has a small test. Early ones come first because they could change the desig
 | 3 | Is a player refused when picking up a full box or its altar? What does base expiry do? | Try each with a full box | M2, needs a player |
 | 4 | Does the game's chest upgrade swap or shrink our box? | Try the upgrade | M2 |
 | 5 | Is a 120-slot chest usable on the game's own screen, with sorting? | Open, scroll, sort, use a controller | M2 |
+| 12 | Does our window open by itself over the game's chest screen, and what does Esc close? | Open the box | M3, needs a player |
+| 13 | Which backpack slots does the game refuse to give up (action bar, held item)? | Deposit from each | M3, needs a player |
 | 6 | Does gear keep its perks, gem and durability? Level, rarity and gem slot do | Move one marked item in and out, restart | M2, needs a player |
 | 7 | How wide is the crash gap between box and backpack? | Move an item, kill the server at once, compare | M2, M7, needs a player |
 | 8 | Do protected drive slots block quick deposit and base crafting? | Protect slots, try both | M4 |
@@ -240,5 +245,16 @@ On a real Enshrouded dedicated server under Wine 11, in a throwaway world:
 - `/reliquary empty` moved nothing without a chest, stopped at 96 stacks when the only small chest was full, and finished with more chests. Totals matched every time.
 - Killing the server while that command ran brought back the last save, with nothing lost or doubled. Box and chests are in the same file. A backpack is not.
 - Starting without the mod and saving removed the box for good. Restoring Kiln's copy brought it back with every stack.
+
+**Milestone 3**, same server, no player. Chests stood in for backpacks, running the same code that serves players:
+
+- Deposits fill up existing stacks. Withdrawing takes the smallest stacks first. Totals matched every time.
+- Two moves at once from the same stacks took 740 of 740 between them. One putting in while another takes out also matched.
+- Two swords stayed separate, and the one asked for moved with its level, rarity and state.
+- A full target took 40 of 100 and the rest stayed.
+- **The game splits at most 128 off a stack in one move**, whatever Kiln is asked for. Whole stacks move at once. We go on in steps of 128.
+- Two bugs from 0.2.0, fixed in 0.3.0: having two boxes, or picking up an empty box, could make Kiln switch the whole mod off, and with it the protection of every box.
+
+Not tested here: the window in a real game, opening it from the box, icons, a controller, and messages over a real connection. The window was only drawn in Kiln's preview tool, which has no game art.
 
 Not tested: the backup before a format change. There is only one format so far.

@@ -2,6 +2,8 @@
 
 This sets up a throwaway server on the same PC you play on. Never point it at your real world.
 
+**Do not use 0.2.0.** With two boxes, or after picking up an empty one, it could switch itself off and leave boxes unprotected. 0.3.0 fixes that.
+
 Already checked on a real server without a player: see "Checked here" in [findings.md](findings.md). **What still needs you: everything a player sees or does.**
 
 ## 1. Get the pieces, once
@@ -55,7 +57,7 @@ Your join passwords are in `~/reliquary-test/server/enshrouded_server.json`. Use
 
 ## 3. Install the mod
 
-Use `ancient-reliquary-0.2.0.kiln`, or build it with the package command in `CLAUDE.md`.
+Use `ancient-reliquary-0.3.0.kiln`, or build it with the package command in `CLAUDE.md`.
 
 - **Server:** copy it to `~/reliquary-test/server/kiln/mods/`. Delete any older `ancient-reliquary` file there.
 - **Your game:** add the same file in the Kiln Launcher.
@@ -76,8 +78,8 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.2.0 loaded on the dedicated server.` and `the world is running.` |
-| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.2.0 loaded on the game client.` |
+| Server log | `Ancient Reliquary 0.3.0 loaded on the dedicated server.` and `the world is running.` |
+| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.3.0 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |
 
@@ -93,7 +95,7 @@ Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft
 
 | # | Do this | Pass |
 |---|---|---|
-| 1 | Open the box | Its title is "Ancient Reliquary". You can reach all 120 slots, sort works |
+| 1 | Open the box and close our window with Esc | The normal chest screen is there. You can reach all 120 slots, sort works |
 | 2 | Put in a worn, upgraded weapon with a gem, and some materials. Note its stats. Restart the server, rejoin, take the weapon out | Level, perks, gem and durability are the same |
 | 3 | Pick up the box while it holds something | Refused, with a chat message. The items are still in it |
 | 4 | Pick up or abandon the Flame Altar while the box holds something | Refused, with a chat message |
@@ -114,6 +116,31 @@ pkill -9 -f enshrouded_server.exe
 ```
 
 If anything fails, send me both `kiln.log` files.
+
+## 6. Milestone 3 test
+
+Put wood in the box as several stacks, plus a few other items and two weapons of the same kind.
+
+| # | Do this | Pass |
+|---|---|---|
+| 1 | Open the box | Our window opens over the chest screen, with icons. If not, type `/reliquary open` in chat and tell me |
+| 2 | Look at the wood and the two weapons | Wood is one entry with the total. The weapons are separate |
+| 3 | Type part of a name in the search field | Only matching items stay |
+| 4 | Choose the wood, set an amount, Withdraw. Then Withdraw all | You get exactly that many, and the totals fit |
+| 5 | Deposit one item, then use Deposit matching | Only items the box already holds go in. Your worn gear and action bar stay |
+| 6 | Fill your backpack and withdraw | "Backpack full. Took X of Y." The rest stays in the box |
+| 7 | Move an upgraded weapon in and out | Level, perks, gem and durability are the same |
+| 8 | Close our window with Esc, then press Open beside the chest | It comes back |
+| 9 | Open a normal chest | Nothing of ours shows |
+| 10 | Use only a controller | You can reach everything |
+
+With a friend: both open the box and withdraw the same item at once. Together you get what was there, no more.
+
+### Optional: bigger stacks
+
+**Throwaway world only.** Set `"materialStackMultiplier": 4` in `~/reliquary-test/server/kiln/config/ancient-reliquary.json` and restart the server. Materials then stack 4 times higher everywhere.
+
+If that world ever starts without the mod, or with a lower number, the game deletes everything above the normal size in every chest. `/reliquary bigstacks` lists such stacks.
 
 ## If the box ever vanishes
 

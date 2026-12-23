@@ -1,6 +1,6 @@
-# Plan: milestones 1 and 2
+# Plan: milestones 1 to 3
 
-**Milestone 2 is built and waiting for the owner's test. Milestone 3 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
+**Milestones 2 and 3 are built and waiting for the owner's test. Milestone 4 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
 
 ## Decided by the owner (2026-12-23)
 
@@ -18,9 +18,9 @@
 | 1 | The mod fails to load, often after a game update, and the box vanishes with its contents | Practice the recovery on purpose. Write the "empty the box" command and the update routine | M2 |
 | 2 | Dismantling the box, or losing its base, destroys the items | Refuse pickup while it holds anything. Test every way a box can disappear | M2 |
 | 3 | The game's chest upgrade replaces our box | Cancel the upgrade on our box | M2 |
-| 4 | A crash between the world save and the character save loses or copies the last item moved | Measure it, request a save after large moves, document what is left | M2, then M7 |
+| 4 | A crash between the world save and the character save loses or copies the last item moved | Measure it and document what is left | M2, then M7 |
 | 5 | Kiln is early access and changes often | Pin one version. Keep Kiln calls in a few files. Test before upgrading | Always |
-| 6 | Raised stacks get cut to normal size if the mod is removed | "Empty the box" splits them first. Raise materials only, by one modest factor | M3 |
+| 6 | Raised stacks are cut, everywhere, the first time the world starts without the mod | A server setting for materials only, off until the owner decides. "Empty the box" splits them, `/reliquary bigstacks` lists the rest | M3 |
 | 7 | Our own placed model may not show for players | Try a plain test cube before paying for any art | Start of M6 |
 
 If risk 1 or 2 cannot be controlled, we stop and rethink before milestone 3.
@@ -70,7 +70,18 @@ It opens the game's normal chest screen. Our own screen comes in milestone 3.
 
 **Done when:** the restart, gear, pickup and restore tests pass, and we have agreed what to do about anything written down.
 
+## Milestone 3: combined view, search, deposit, withdraw
+
+**Build:**
+
+1. A window that opens over the game's chest screen: backpack left, combined contents right, search, an amount, and buttons to withdraw, deposit, and deposit everything the box already knows. Its look is a draft. The final look is milestone 6.
+2. The server checks every request: who asks, how far away, whether it is our box, and that a request runs only once.
+3. Bigger stacks for materials, as a server setting that is off.
+
+**How you test it:** the milestone 3 table in [testing-linux.md](testing-linux.md).
+
+**Open question for the owner:** turn bigger stacks on? See "Bigger stacks" in [findings.md](findings.md).
+
 ## Added to later milestones
 
-- **Milestone 3:** raise stack sizes for materials. Test with a throwaway world: raise, fill, remove the mod, and confirm what gets cut.
 - **Milestone 5:** first Keeping Core from the Hollow Halls, later ones from Shroud Gazers, then Ancient constructs. Needs the owner's approval.

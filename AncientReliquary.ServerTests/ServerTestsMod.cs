@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AncientReliquary.Rules;
 using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
@@ -6,10 +7,10 @@ using Assert = Kiln.Testing.Assert;
 namespace AncientReliquary.ServerTests;
 
 /// <summary>
-/// Milestone 2 on a real server, no player needed. Run "before" on a throwaway world, restart the server, run "after".
+/// The box on a real server, no player needed. Run "before" on a throwaway world, restart the server, run "after".
 /// See docs/testing-linux.md.
 /// </summary>
-public sealed class ServerTestsMod : Mod
+public sealed partial class ServerTestsMod : Mod
 {
     private const string BoxTemplate = "ancient-reliquary.reliquary.prop";
     private const string GameChest = "Prop_Storage_24_T1_Box";
@@ -17,7 +18,7 @@ public sealed class ServerTestsMod : Mod
     private static readonly BuildOptions InBase = new() { Flags = BuildFlags.InBases };
 
     /// <summary>Everything we can read about a slot. Two equal lists mean nothing was lost, moved or changed.</summary>
-    private sealed record Stack(string Slot, uint Item, int Count, int Level, string Rarity, ushort State, bool Broken);
+    private sealed record SlotCopy(string Slot, uint Item, int Count, int Level, string Rarity, ushort State, bool Broken);
 
     private string SnapshotFile => Path.Combine(Context.DataDirectory, "box.json");
 
@@ -50,7 +51,7 @@ public sealed class ServerTestsMod : Mod
         {
             for (int i = 0; i < 3; i++)
             {
-                var made = await Items.Give(owner, sword.Id, 1, new Gear(10 + i, ItemRarity.Epic) { Unlocked = 1 + i, GemSlot = i > 0 });
+                var made = await Items.Give(owner, sword.Id, 1, new Gear(10 + i, ItemRarity.Epic) { Unlocked = 1 + i, GemSlot = true });
                 Assert.True(made.Ok, made.Reason ?? "sword");
             }
         }
@@ -59,16 +60,18 @@ public sealed class ServerTestsMod : Mod
         Assert.True(IsProtected(Build.Bases.Single().Altar), "the only altar around a filled box must be protected");
 
         ItemInfo logs = Items.Lookup(Logs)!;
+        ItemInfo stone = Items.Lookup("Material_T1_Stone_Raw") ?? Items.Search("stone").First(i => !i.IsGear && i.MaxStack > 100);
+        for (int i = 0; i < 10; i++) Assert.Equal(1000, (await Items.Give(box, logs.Id, 1000)).Done); // 4 times the normal size
         while (Items.Read(box)!.UsedSlots < 120)
         {
-            var given = await Items.Give(box, logs.Id, 500);
+            var given = await Items.Give(box, stone.Id, 7, null, GiveOptions.NoMerge);
             Assert.True(given.Done > 0, $"no more room at {Items.Read(box)!.UsedSlots} slots: {given.Reason}");
         }
         Assert.Equal(120, Items.Read(box)!.UsedSlots);
 
         Directory.CreateDirectory(Context.DataDirectory);
         File.WriteAllText(SnapshotFile, JsonSerializer.Serialize(Snapshot(box)));
-        Assert.True(Snapshot(gameChest).SequenceEqual(Snapshot(box).Take(3)), "both hold the same swords");
+        Assert.Equal(string.Join("; ", Snapshot(gameChest)), string.Join("; ", Snapshot(box).Take(3)));
         t.Log.Info($"box {box}: 120 stacks, sword {sword.Name}");
         Assert.True((await Saves.Request()).Success, "the world must save");
     }
@@ -81,7 +84,7 @@ public sealed class ServerTestsMod : Mod
         await t.Ticks(120);
         EntityId box = FindBox();
         Assert.False(box.IsNone, "the box must come back");
-        var before = JsonSerializer.Deserialize<List<Stack>>(File.ReadAllText(SnapshotFile))!;
+        var before = JsonSerializer.Deserialize<List<SlotCopy>>(File.ReadAllText(SnapshotFile))!;
         var now = Snapshot(box);
         Assert.Equal(120, now.Count);
 
@@ -120,10 +123,11 @@ public sealed class ServerTestsMod : Mod
         Assert.True(before.SequenceEqual(Contents([box, .. chests])), "nothing may be lost or duplicated");
         Assert.True(IsProtected(box), "still protected");
 
-        for (int i = 0; i < 4; i++) await AddChest(GameChest);
+        for (int i = 0; i < 6; i++) await AddChest(GameChest); // 10 big stacks come out as 40 normal ones
         await RunEmpty(t, box);
         Assert.Equal(0, Items.Read(box)!.UsedSlots);
         Assert.True(before.SequenceEqual(Contents(chests)), "nothing may be lost or duplicated");
+        Assert.True(chests.SelectMany(c => Items.Read(c)!.Slots).All(s => s.IsEmpty || s.Count <= StackSizes.Normal(s.Item)), "only normal stack sizes");
         await t.Ticks(5);
         Assert.False(IsProtected(box), "an empty box may be picked up");
         Assert.False(IsProtected(Build.Bases.Single().Altar), "and so may the altar");
@@ -158,9 +162,9 @@ public sealed class ServerTestsMod : Mod
 
     private static bool IsProtected(EntityId box) => Gameplay.ProtectedObjects.Any(p => p.Object.Entity == box && p.Active);
 
-    private static List<Stack> Snapshot(EntityId owner) =>
+    private static List<SlotCopy> Snapshot(EntityId owner) =>
         [.. Items.Read(owner)!.Slots.Select((s, i) => (s, i)).Where(x => !x.s.IsEmpty).Select(x =>
-            new Stack($"{x.i}", x.s.Item.Value, x.s.Count, x.s.Level, $"{x.s.Rarity}", x.s.ItemState, x.s.IsBroken))];
+            new SlotCopy($"{x.i}", x.s.Item.Value, x.s.Count, x.s.Level, $"{x.s.Rarity}", x.s.ItemState, x.s.IsBroken))];
 
     /// <summary>What several containers hold together, wherever it lies and however it is split.</summary>
     private static List<string> Contents(IEnumerable<EntityId> owners) =>
