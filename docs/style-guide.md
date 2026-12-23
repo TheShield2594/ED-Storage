@@ -98,6 +98,19 @@ Put engraving in the normal map. Model only what changes the outline.
 - Tiers differ by **shape** as well as light: more rings and more gold at higher tiers. Color alone is not enough.
 - No flat rectangles, connectors, labels or numbers.
 
+## Chosen concepts (2026-12-23)
+
+The owner approved these "if they match the style of the game". Compared with the game images listed under Sources:
+
+**Box: matches, with changes.** [Concept](concepts/box.jpg), an AI-made draft. The proportions, circles, round front and corner frame fit. When modelling, change:
+
+- Stone darker and without cracks, with a fine engraved surface. *W-Blocks*
+- Bronze smoother and more golden-olive, without hammered dents. *W-Props*
+- Feet and rim in one smooth curve instead of stepped blocks. Fewer rivets. *W-Props*
+- The number of sockets follows milestone 4.
+
+**Drive: first drafts rejected.** They look like cracked boulders with bronze straps. Ancient objects are smooth and precisely made, with engraved circles, like the Construct Eye. Keep the idea of one ring for the basic tier and two for a stronger one. *W-Core*
+
 ## Icons
 
 - One object, three-quarter view, transparent background, soft light from above. *W-Magic, W-Blocks*
