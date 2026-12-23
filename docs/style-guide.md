@@ -100,7 +100,7 @@ Put engraving in the normal map. Model only what changes the outline.
 
 ## Chosen concepts (2026-12-23)
 
-The owner approved these "if they match the style of the game". Compared with the game images listed under Sources:
+The owner approved these on the condition that they match the style of the game. Compared with the game images listed under Sources:
 
 **Box: matches, with changes.** [Concept](concepts/box.jpg), an AI-made draft. The proportions, circles, round front and corner frame fit. When modelling, change:
 
@@ -109,7 +109,13 @@ The owner approved these "if they match the style of the game". Compared with th
 - Feet and rim in one smooth curve instead of stepped blocks. Fewer rivets. *W-Props*
 - The number of sockets follows milestone 4.
 
-**Drive: first drafts rejected.** They look like cracked boulders with bronze straps. Ancient objects are smooth and precisely made, with engraved circles, like the Construct Eye. Keep the idea of one ring for the basic tier and two for a stronger one. *W-Core*
+**Drives: match, with changes.** AI-made drafts, approved by the owner: [basic, one ring](concepts/core-basic.jpg) and [stronger, two crossed rings](concepts/core-strong.jpg). The smooth split shell, stepped round opening and engraved circles follow the Construct Eye. When modelling, change:
+
+- Duller metal and more wear. The drafts are too clean and shiny. *W-Core*
+- A smaller, dimmer light, deeper inside. It must not look like a camera lens or robot eye.
+- Thicker rings on the stronger one, so they still show at a distance.
+
+An earlier set was rejected: cracked boulders with bronze straps. Ancient objects are smooth and precisely made.
 
 ## Icons
 
