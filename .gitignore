@@ -5,3 +5,4 @@ TestResults/
 # Made on each PC from the installed game. Never commit or ship.
 art/blend/
 AncientReliquary/assets/cooked/
+__pycache__/
