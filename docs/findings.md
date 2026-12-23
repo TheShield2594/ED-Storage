@@ -1,14 +1,15 @@
 # Findings
 
-Researched 2026-12-23. No mod code exists yet.
+Researched 2026-12-23. Updated the same day with milestone 1 results.
 
 **How sure is each claim?**
 
 - **Built**: I ran it here.
+- **Server**: I ran it on a real Enshrouded dedicated server.
 - **Docs**: Kiln's documentation or source says so.
 - **Unknown**: nobody has shown it, so it needs a test in the game.
 
-Nothing here has been tested in the game. I had no copy of Enshrouded or its server.
+**Tested on a real server** (milestone 1): the mod loads, the world saves, and both survive a restart. No game client has been used yet, so anything a player sees or does is still untested.
 
 ## Short answer
 
@@ -110,7 +111,7 @@ Drives would be real items in reserved slots of the box. Server rules lock the s
 - We can add our own item to an existing drop table, or react when loot appears by a corpse.
 - Ancient enemies exist in the game data as `Enemy_AncientConstruct_...`: ten modular types, a spider critter and one heavy boss.
 - I found one drop table name, `LootContainer_Enemy_AncientConstruct_Critter`. The others must come from your game files with `kiln catalog build`.
-- They are **late game**. The Archaic Core and related materials are tier 7.
+- They are **late game**. The Archaic Core and related materials are tier 7. See [an early source](#an-early-source-for-the-first-drives).
 
 ### The screen
 
@@ -138,11 +139,39 @@ Kiln turns a glTF model from Blender into a game model on each player's PC with 
 
 Keeping items out of our own data means a bug in our format cannot erase them. `Saves.Backup(name)` makes the backup before any format change.
 
+### Bigger stacks
+
+Kiln can raise an item's stack limit, up to 65,535. (Docs)
+
+- **It applies everywhere, not only in our box.** The limit belongs to the item, so backpacks, chests and dropped stacks change too.
+- **Removing the mod trims stacks.** Without the raise, the game cuts an oversized stack down to its normal limit the next time that stack is touched. The rest is deleted.
+- While the server runs, Kiln guards against this, even if the mod is reloaded.
+- Another mod that changes stack sizes, such as Kiln Auto Loot, would compete with ours for the same setting.
+
+Raising stacks also adds the most room for the least work: at 4 times the size, 120 slots hold what 480 did.
+
+### Using the box from crafting stations
+
+`ContainerBlock` has `CraftingStock = true`, which makes a box count as a magic chest for crafting in its base. (Docs) **Unknown:** whether stations can also use items in slots we have locked. Test 8 below covers it.
+
+### An early source for the first drives
+
+Ancient constructs live in Cinder's Cradle, around level 45 and up. The community wiki points to better early options:
+
+| Tier | Source | Why it fits |
+|---|---|---|
+| First | Hollow Cyclops, the usual last fight of a Hollow Halls | The [Hollow Halls](https://enshrouded.wiki.gg/wiki/Hollow_Halls) are "ancient dungeon complexes". The first is in the Springlands, and what drops there is about level 8 |
+| Middle | [Shroud Gazers](https://enshrouded.wiki.gg/wiki/Shroud_Gazer) | They drop [Archaic Essence](https://enshrouded.wiki.gg/wiki/Archaic_Essence_I), "initially used by the Ancients" |
+| Last | Ancient constructs | They carry Archaic Cores |
+
+**Unknown:** the drop table names, and whether the Springlands hall's last enemy uses one of its own. Read both from the game files in milestone 5.
+
 ## If the mod is removed or breaks
 
 | What happens | Result (Docs) |
 |---|---|
 | Our mod is missing or fails to load, Kiln still runs | Loose items become "[Missing: ...]" placeholders and wait. **The placed box and its contents are left out of the world, and the next save makes that permanent.** Kiln first copies the world to `kiln/backups/new-build/<time>-missing-mods/` |
+| Stacks were raised and the mod is gone | Oversized stacks are cut to normal size when touched |
 | Kiln itself is gone | Nothing protects the box or its contents, and no copy is made |
 | Game update that Kiln does not support yet | Kiln may stay idle, which is the same as the row above |
 
@@ -150,7 +179,7 @@ Keeping items out of our own data means a bug in our format cannot erase them. `
 
 **What we will do about it:**
 
-1. An admin "empty the box" command that moves everything to normal chests. Run it before removing the mod.
+1. An admin "empty the box" command that moves everything to normal chests, split into normal-sized stacks. Run it before removing the mod.
 2. A fixed update routine: back up, wait until Kiln supports the new game build, test on a throwaway world, then update the real server.
 3. Turn off automatic game updates on the G-Portal server if the panel allows it. **Unknown**, please check.
 
@@ -192,3 +221,12 @@ On Linux with .NET 10.0.405 and Kiln 0.2.0-dev.33.28 from the public feed, in a 
 - The unit test template passes its 3 tests with no game installed.
 - A file using `ContainerBlock`, `Items.Read`, `Items.MoveChecked`, `Gameplay.ProtectObject`, `WorldData` and `EntityData` compiles. That proves the names exist, not how they behave.
 - `GameItems.*` constants, used in Kiln's examples, need a catalog built from your game. Plain item names such as `"Prop_Storage_24_T1_Box"` work without it.
+
+On a real Enshrouded dedicated server under Wine 11, in a throwaway world:
+
+- Kiln recognizes the current server build (`8fbc801b...`) as verified.
+- `ancient-reliquary-0.1.0.kiln` loads, and loads again after a restart on the same saved world.
+- Kiln reports that players need the mod to join: "vanilla clients are refused".
+- After a stop, the world was saved and closed, but the process kept retrying Steam and never exited. The server did the same **with Kiln switched off**, so the mod is not the cause. That test machine cannot reach Steam's network. Expect a normal stop on your PC, and tell me if it hangs.
+
+A dedicated server can therefore run the server half of milestone 2's tests before the owner sees it.

@@ -1,13 +1,14 @@
 # ED Storage
 
-An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives earned from Ancient constructs give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
+An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** planning. No mod code yet. Do not write any until the owner approves `docs/plan.md`.
+**Status:** milestone 1 built, waiting for the owner's test. Do not start milestone 2 until they say so.
 
 ## Read first
 
 - `docs/findings.md`: what Kiln can do, what is unproven, licenses
-- `docs/plan.md`: current milestones and how to test them
+- `docs/plan.md`: the owner's decisions, current milestones and how to test them
+- `docs/testing-linux.md`: running the local test server
 - `docs/style-guide.md` and `docs/lore.md`: before any model, icon, UI or in-game text
 
 ## How we work
@@ -43,6 +44,7 @@ Items must never be lost or duplicated.
 - Protection is lost on restart because entity ids change. Find the boxes and protect them again.
 - Saved data carries a version number. Call `Saves.Backup` before changing the format.
 - Never change the mod id, block names or item names after release. Saved items point to them.
+- Raised stack sizes are cut back to normal, deleting the rest, if the mod is removed.
 - If our mod does not load, a placed box **and its contents** drop out of the world. Treat any load failure as an emergency. See `docs/findings.md`.
 
 Consider for every change that touches items: two players at once, a disconnect mid-transfer, a server crash, a full inventory, removing a drive in use, destroying the box.
@@ -50,6 +52,8 @@ Consider for every change that touches items: two players at once, a disconnect 
 ## Testing rule
 
 Use a local server and a throwaway world. **Never the owner's real world or the G-Portal server.**
+
+Before handing a milestone over, test the server half on a real dedicated server when one can run (see `docs/testing-linux.md`).
 
 ## Licenses
 
@@ -67,7 +71,7 @@ Use a local server and a throwaway world. **Never the owner's real world or the 
 - Show concepts and get approval before finalizing any model or UI.
 - Reject anything sci-fi, glossy, neon or cartoonish.
 
-## Code layout (from milestone 1)
+## Code layout
 
 - Rules (grouping, search, capacity) go in plain C# with no Kiln calls, covered by offline tests.
 - Keep Kiln calls in a few small classes, so a Kiln update breaks as little as possible.
@@ -78,48 +82,38 @@ Use a local server and a throwaway world. **Never the owner's real world or the 
 
 Kiln version: `0.2.0-dev.33.28`. Use the same version on the server and every client.
 
-"Checked" commands ran in a throwaway project on Linux. The rest come from Kiln's docs and need a Windows PC with the game. `<Mod>` stands for the project name, not chosen yet.
+"Checked" commands have been run on Linux. The rest come from Kiln's docs and need a PC with the game. Run everything from the repo root.
 
-Set up a PC once (checked). Needs the .NET 10 SDK. Download the templates:
-
-```bash
-curl -fO https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/sdk/feed/flatcontainer/kiln.templates/0.2.0-dev.33.28/kiln.templates.0.2.0-dev.33.28.nupkg
-```
-
-Install them from the file, never by name:
-
-```bash
-dotnet new install ./kiln.templates.0.2.0-dev.33.28.nupkg
-```
+Needs the .NET 10 SDK. `nuget.config` already points at Kiln's feed.
 
 Build (checked):
 
 ```bash
-dotnet build <Mod>
+dotnet build AncientReliquary
 ```
 
 Run the offline tests, no game needed (checked). These do **not** simulate real item moves:
 
 ```bash
-dotnet test <Mod>.Tests
+dotnet test AncientReliquary.Tests
 ```
 
-Package for release (checked):
+Package for release, into `AncientReliquary/dist/` (checked):
 
 ```bash
-dotnet build <Mod> -c Release -t:KilnPack -p:KilnPackageOutputPath=dist/
+dotnet build AncientReliquary -c Release -t:KilnPack -p:KilnPackageOutputPath=dist/
 ```
 
-Copy to a local server (from docs):
+Copy to a local server (checked). Remove any `ancient-reliquary*.kiln` from its `kiln/mods/` first:
 
 ```bash
-dotnet build <Mod> -t:KilnDeploy -p:KilnServer="<server folder>"
+dotnet build AncientReliquary -t:KilnDeploy -p:KilnServer="<server folder>"
 ```
 
 Run tests inside the running server (from docs):
 
 ```bash
-kiln test <mod-id> --server "<server folder>"
+kiln test ancient-reliquary --server "<server folder>"
 ```
 
 Follow the server log (from docs):
@@ -134,6 +128,8 @@ List the game's item and drop table names (from docs):
 kiln catalog build
 ```
 
-**Run:** install "Enshrouded Dedicated Server" from Steam (Library, Tools) or SteamCMD app 2278520. Unzip Kiln's server pack into its folder and start the server as usual. Then read `kiln/logs/kiln.log`.
+**Run:** follow `docs/testing-linux.md`.
+
+The Kiln version appears in `AncientReliquary.csproj`, `AncientReliquary.Tests.csproj` and `nuget.config`. Change all three together.
 
 `Kiln.*` packages must come only from Kiln's feed. Keep the package source mapping in `nuget.config`.

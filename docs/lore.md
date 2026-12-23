@@ -1,6 +1,6 @@
 # Lore note
 
-**Status: draft. The names need your approval.**
+**Status:** the names Ancient Reliquary and Keeping Core are approved. Tier names, the creature drop name and the text are drafts.
 
 ## What the game already says
 
@@ -19,7 +19,7 @@ This part is ours, not the game's.
 
 - **The box** is a relic chest of the Ancients. By itself it is stone and bronze, and it holds nothing.
 - **A drive** is a core taken from a construct and woken by the Flame. It *remembers* things into their places. Each one lets the box keep more.
-- **Why you fight for them:** the constructs still carry the cores.
+- **Why you fight for them:** the constructs still carry the cores. The dead of the Hollow Halls, which are Ancient places too, hoard a few dormant ones.
 - **Why it needs a base:** the cores stay awake only near a Flame Altar.
 
 The last point also explains a real limit: the game only saves placed objects inside a base. It prepares two later features as well. Altars could link boxes, and a stronger Flame could wake cores further.
