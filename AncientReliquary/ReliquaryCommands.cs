@@ -3,7 +3,7 @@ using Kiln;
 namespace AncientReliquary;
 
 /// <summary>Chat commands. All but "open" and "addcore" are for admins and also work in the server console folder.</summary>
-public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool> openNearest, Func<EntityId, Task<string>> addCore, Logger log)
+public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool> openNearest, Func<EntityId, Task<string>> addCore, AncientFinds finds, Logger log)
 {
     private bool _emptying;
 
@@ -27,6 +27,33 @@ public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool>
     {
         if (c.Source.Player.IsNone) throw new CommandException("Only for players.");
         c.Reply(await addCore(c.Source.Player));
+    }
+
+    /// <summary>For a server whose players find the pieces but not the recipes, and for testing.</summary>
+    [Command("reliquary recipes", Description = "Opens the Keeping Core recipes for everyone in this world", Permission = CommandPermission.Admin)]
+    private async Task Recipes(CommandContext c)
+    {
+        foreach (CoreKind kind in KeepingCores.Kinds) await finds.Open(kind);
+        c.Reply("Done. The server log says if one failed.");
+    }
+
+    /// <summary>For testing, and to make good what a player lost.</summary>
+    [Command("reliquary give", Description = "Gives yourself shards, silent cores or Keeping Cores", Permission = CommandPermission.Admin)]
+    private async Task Give(CommandContext c, [Choice("shard", "silent", "kindled", "radiant")] string what, int count = 1)
+    {
+        if (c.Source.Player.IsNone) throw new CommandException("Only for players.");
+        if (!KilnFeatures.Ready) throw new CommandException($"Off on this game version: {KilnFeatures.Missing}");
+        if (count is < 1 or > 100) throw new CommandException("1 to 100.");
+        ItemId item = KeepingCores.IdOf(what switch
+        {
+            "shard" => KeepingCores.Shard,
+            "silent" => KeepingCores.SilentCore,
+            "kindled" => KeepingCores.Kinds[0].Name,
+            "radiant" => KeepingCores.Kinds[1].Name,
+            _ => throw new CommandException("shard, silent, kindled or radiant."),
+        });
+        var given = await Items.Give(c.Source.Player, item, count);
+        c.Reply(given.Done == count ? $"Gave {count}." : $"Gave {given.Done} of {count}. {given.Reason}");
     }
 
     [Command("reliquary bigstacks", Description = "Lists stacks that would be cut if the mod were removed", Permission = CommandPermission.Admin)]

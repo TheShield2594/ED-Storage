@@ -57,7 +57,7 @@ Your join passwords are in `~/reliquary-test/server/enshrouded_server.json`. Use
 
 ## 3. Install the mod
 
-Use `ancient-reliquary-0.4.0.kiln`, or build it with the package command in `CLAUDE.md`.
+Use `ancient-reliquary-0.5.0.kiln`, or build it with the package command in `CLAUDE.md`.
 
 - **Server:** copy it to `~/reliquary-test/server/kiln/mods/`. Delete any older `ancient-reliquary` file there.
 - **Your game:** add the same file in the Kiln Launcher.
@@ -78,8 +78,8 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.4.0 loaded on the dedicated server.` and `the world is running.` |
-| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.4.0 loaded on the game client.` |
+| Server log | `Ancient Reliquary 0.5.0 loaded on the dedicated server.` and `the world is running.` |
+| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.5.0 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |
 
@@ -91,7 +91,7 @@ Stop it with:
 
 ## 5. Milestone 2 test
 
-**Since 0.4.0 the box holds nothing without a core.** Craft five Radiant Keeping Cores at the Workbench (20 Wood Logs and 20 Stone each) and set them first, as in part 7.
+**Since 0.4.0 the box holds nothing without a core.** As admin, type `/reliquary give radiant 5` in chat and set all five first, as in part 7.
 
 Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft the **Ancient Reliquary** there from 5 Wood Logs. Place it inside the base. It looks like the Enormous Magic Chest for now.
 
@@ -140,7 +140,7 @@ With a friend: both open the box and withdraw the same item at once. Together yo
 
 ## 7. Milestone 4 test
 
-Start with a new, empty box. Craft two **Kindled Keeping Cores** (10 Wood Logs and 10 Stone each) and one **Radiant Keeping Core** (20 and 20) at the Workbench. They look like a Shroud Core and an Archaic Core for now.
+Start with a new, empty box. As admin, type `/reliquary give kindled 2` and `/reliquary give radiant` in chat. They look like a Shroud Core and an Archaic Core for now.
 
 | # | Do this | Pass |
 |---|---|---|
@@ -157,6 +157,22 @@ Start with a new, empty box. Craft two **Kindled Keeping Cores** (10 Wood Logs a
 | 11 | Restart the server | Cores and items are as before |
 
 **A box from 0.3.0** keeps its items. It takes nothing new until its cores have room for them.
+
+## 8. Milestone 5 test
+
+Use a world where nobody has held a shard, and do not type `/reliquary give shard` or `silent` before test 3.
+
+| # | Do this | Pass |
+|---|---|---|
+| 1 | Look for the Keeping Cores in the Workbench's menu | They are not there, or are shown as locked |
+| 2 | Kill the last big enemy of a Hollow Halls | 3 Gatherer's Shards lie by the body. You can see them and pick them up |
+| 3 | Pick them up and wait a few seconds | A chat message, and the Kindled Keeping Core is in the Workbench's menu for everyone |
+| 4 | Craft it | It takes 3 shards, 5 Metal Scraps and 10 Stone, also straight from the box |
+| 5 | Type `/reliquary give silent` | The recipe of the Radiant Keeping Core opens |
+| 6 | Restart the server | Both recipes are still there |
+| 7 | If your character is strong enough: kill Ancient constructs | Some leave a shard, a few a Silent Core |
+
+No time for a dungeon? Do tests 1 and 3 with `/reliquary give shard 3`. If the recipes never open, `/reliquary recipes` opens both. Tell me if you needed it.
 
 ### Optional: bigger stacks
 

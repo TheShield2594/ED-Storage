@@ -1,6 +1,6 @@
-# Plan: milestones 1 to 4
+# Plan: milestones 1 to 5
 
-**Milestones 2, 3 and 4 are built and waiting for the owner's test. Milestone 5 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
+**Milestones 2 to 5 are built. The owner tests them all together (their decision, 2026-12-23). Milestone 6 has not started.** After this, work stops again after each milestone until the owner has tested it in the game and approved it.
 
 ## Decided by the owner (2026-12-23)
 
@@ -93,7 +93,6 @@ The owner left the design to Claude. Chosen, and easy to change in `KeepingCores
 | Kindled Keeping Core: 12 stacks | Five hold 60, a bit less than the game's biggest chest (72) |
 | Radiant Keeping Core: 23 stacks | Five hold 115, which with the 5 sockets is Kiln's limit of 120 |
 | Room is counted in stacks, not in fixed slots | A core can be taken out whenever the rest still fits, wherever the items lie |
-| Cheap recipes from wood and stone | For testing only. The real ones are milestone 5 |
 
 **Build:**
 
@@ -105,6 +104,25 @@ The owner left the design to Claude. Chosen, and easy to change in `KeepingCores
 
 **Boxes from 0.3.0** keep every item, but take nothing new until enough cores are set.
 
-## Added to later milestones
+## Milestone 5: cores come from Ancient creatures
 
-- **Milestone 5:** first Keeping Core from the Hollow Halls, later ones from Shroud Gazers, then Ancient constructs. Needs the owner's approval.
+| Creature | Leaves |
+|---|---|
+| The big one in a Hollow Halls (Cyclops or Hero) | 3 Gatherer's Shards, always |
+| Necromancer in a Hollow Halls | 1 shard, half the time |
+| Elite fighter in a Hollow Halls | 1 shard, one time in four |
+| Ancient construct | 1 shard half the time, 1 Silent Core one time in ten |
+| Heavy Ancient construct | 3 shards and 1 Silent Core, always |
+
+| Core | Recipe, at the Workbench | The recipe opens when somebody first carries |
+|---|---|---|
+| Kindled | 3 Gatherer's Shards, 5 Metal Scraps, 10 Stone | a Gatherer's Shard |
+| Radiant | 1 Silent Core, 3 Gatherer's Shards, 5 Metal Sheets | a Silent Core |
+
+- One Hollow Halls gives at least one Kindled core, which fits level 10. Radiant cores wait for the constructs.
+- A recipe opens for **everyone in the world**, since the box is shared.
+- The numbers are in `Rules/CreatureDrops.cs` and `KeepingCores.cs`, and may change at any time.
+- Shroud Gazers were left out: I found no creature with that name in the game's files.
+- The box itself still has its cheap recipe, 5 Wood Logs.
+
+**How you test it:** the milestone 5 table in [testing-linux.md](testing-linux.md).

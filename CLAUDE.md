@@ -2,7 +2,7 @@
 
 An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** milestones 2, 3 and 4 built, waiting for the owner's test of all three. Do not start milestone 5 until they say so.
+**Status:** milestones 2 to 5 built. The owner now tests all of them together. Do not start milestone 6 until they say so.
 
 ## Read first
 
@@ -43,13 +43,14 @@ Items must never be lost or duplicated.
 - Refuse to remove a box that holds anything, or a drive whose space is in use.
 - Anything we put into a box goes to a slot we name (`BoxSpace.Place`). If the game chose, it could land in a socket or beyond the cores' room.
 - Never make a Keeping Core an ingredient of any recipe: stations craft from the box and would pull it out of its socket.
+- A core's recipe opens through world knowledge named in both `KeepingCores.cs` and `quests/recipes.json`. Never rename it.
 - Protection is lost on restart because entity ids change. Find the boxes and protect them again.
 - Saved data carries a version number. Call `Saves.Backup` before changing the format.
 - Never change the mod id, block names or item names after release. Saved items point to them.
 - Raised stack sizes (a server setting, off by default) are cut back **while the world loads**, everywhere, deleting the rest, if the mod is missing or its number is lowered. Never turn it on by default.
 - The game splits at most 128 off a stack in one move. Use `Stock.Portion`.
 - An exception in `Tick.Pre` five times in a minute switches the whole mod off, and with it all protection.
-- `OnLoad` only defines the box. Anything a game patch could break starts later, in `ReliquaryServer`, and may fail alone.
+- `OnLoad` only defines the box, its cores and their pieces. Anything a game patch could break starts later, in `ReliquaryServer`, and may fail alone.
 - The game keeps nothing outside a base: guard the last Flame Altar around a filled box too.
 - If our mod does not load, a placed box **and its contents** drop out of the world. Treat any load failure as an emergency. See `docs/findings.md`.
 
@@ -117,7 +118,7 @@ Copy to a local server (checked). Remove any `ancient-reliquary*.kiln` from its 
 dotnet build AncientReliquary -t:KilnDeploy -p:KilnServer="<server folder>"
 ```
 
-Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`, then `Stock`, then `Core`, restart, run `Reloaded`. They need `"materialStackMultiplier": 4` in the server's `kiln/config/ancient-reliquary.json`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
+Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`, then `Stock`, then `Core`, restart, run `Reloaded_sockets`. On a fresh world run `Drops`, restart, run `Reloaded_recipes`. They need `"materialStackMultiplier": 4` in the server's `kiln/config/ancient-reliquary.json`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
 
 ```bash
 dotnet build AncientReliquary.ServerTests -t:KilnDeploy -p:KilnServer="<server folder>"

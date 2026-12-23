@@ -28,6 +28,7 @@ public sealed partial class ServerTestsMod
             Assert.Equal(1, item.MaxStack);
             Assert.Equal(kind.Room, KeepingCores.RoomOf(item.Id.Value));
             Assert.True(recipes.Any(r => r.Outputs.Any(o => o.ItemId == item.Id.Value)), $"a recipe for {kind.Name}");
+            t.Log.Info($"recipe of {kind.Name}: {string.Join(", ", recipes.First(r => r.Outputs.Any(o => o.ItemId == item.Id.Value)).Inputs.Select(i => $"{i.Count} {Items.Get(new ItemId(i.ItemId))?.DisplayName}"))}");
         }
     }
 

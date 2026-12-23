@@ -9,7 +9,7 @@ Researched 2026-12-23. Updated the same day with milestone 1 results.
 - **Docs**: Kiln's documentation or source says so.
 - **Unknown**: nobody has shown it, so it needs a test in the game.
 
-**Tested on a real server** (milestones 1 to 4): see "Checked here" at the end. I have not used a game client, so anything a player sees or does is untested until the owner reports it.
+**Tested on a real server** (milestones 1 to 5): see "Checked here" at the end. I have not used a game client, so anything a player sees or does is untested until the owner reports it.
 
 ## Short answer
 
@@ -21,7 +21,7 @@ The idea is possible with Kiln, with two limits:
 | Need | Kiln support | Still unproven |
 |---|---|---|
 | New placeable object | **Yes.** `ContainerBlock`, 1 to 120 slots | Lid and prompts with a real player |
-| New items and recipes | **Yes.** `ItemBlock`, `RecipeBlock`, recipes locked behind "knowledge" | Our own unlock flow |
+| New items and recipes | **Yes.** `ItemBlock`, `RecipeBlock`, recipes locked behind "knowledge" | Whether a player sees an opened recipe |
 | Creature drops | **Yes**, on the server | Exact drop table names for each Ancient construct |
 | Custom UI | **Yes, as our own window in the game's style**, or a panel beside the chest screen. The game's chest grid itself cannot be rebuilt | Much of it in a real game |
 | Custom models | **Yes on paper.** glTF files, and new models rather than only replacements | A custom placed model drawn on a player's screen |
@@ -217,7 +217,7 @@ Each has a small test. Early ones come first because they could change the desig
 | 6 | Does gear keep its perks, gem and durability? Level, rarity and gem slot do | Move one marked item in and out, restart | M2, needs a player |
 | 7 | How wide is the crash gap between box and backpack? | Move an item, kill the server at once, compare | M2, M7, needs a player |
 | 8 | Are the sockets really refused on the game's own chest screen? Does crafting from the box still work? The docs say yes to both | Milestone 4 table, tests 7 to 10 | M4, needs a player |
-| 9 | Which drop tables do Ancient constructs use? | `kiln catalog build`, then search | M5 |
+| 9 | Can players see and pick up the pieces a creature leaves? Does a recipe opened for the world show up in their Workbench? | Milestone 5 table | M5, needs a player |
 | 10 | Does a custom placed model show up for a player? | Place a plain test cube | Early M6 |
 | 11 | Does G-Portal run the current Kiln version? | Throwaway G-Portal world | M7 |
 
@@ -270,5 +270,14 @@ Not tested here: the window in a real game, opening it from the box, icons, a co
 - The game's Stone is `Build_TerrainMaterial_T1_Stone`.
 
 Not tested here: the socket row in a real game, and whether the game's own chest screen refuses the locked slots.
+
+**Milestone 5**, same server, no player:
+
+- Creatures were spawned and killed by the test. The Hollow Halls Cyclops left 3 shards, the heavy construct 3 shards and a Silent Core, a small spider nothing, and 12 ordinary constructs 4 shards.
+- We do not use the game's drop tables. Only one names a construct, and we could not tell which creature uses which. Instead we watch deaths (`EntityDeathEvent`) and drop the pieces ourselves, by the creature's name.
+- Loose pieces on the ground are not saved by the game. A restart removes them. (Docs)
+- Both recipes start closed, open for the world with `/reliquary recipes`, and stay open after a restart. Whether a player's menu follows is untested.
+- No creature in the game's files is called "Gazer".
+- Kiln has fake players for tests ("lab bots"), but leaves them out of its releases. Building them needs Microsoft's Windows SDK.
 
 Not tested: the backup before a format change. There is only one format so far.

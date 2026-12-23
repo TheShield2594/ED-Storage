@@ -50,3 +50,7 @@ The last point also explains a real limit: the game only saves placed objects in
 **Radiant Keeping Core:** "Two rings hold a brighter light. It forgets nothing it was given."
 
 Two tiers are in the mod, one for each approved look. "Dormant" is not used yet.
+
+**Gatherer's Shard:** "A splinter of an Ancient core. It still reaches for its place."
+
+**Silent Core:** "Whole, but asleep. The gatherer that carried it kept its load to the end." It drops from Ancient constructs and is needed for the Radiant core.

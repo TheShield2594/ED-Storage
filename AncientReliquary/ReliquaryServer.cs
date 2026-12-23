@@ -11,6 +11,7 @@ public sealed class ReliquaryServer : IDisposable
 
     private readonly ModContext _context;
     private readonly ReliquaryGuard _guard;
+    private readonly AncientFinds _finds;
     private readonly ReliquaryRequests _requests;
     private readonly List<IDisposable> _registered = [];
     private const long TellAgainMs = 15000;
@@ -21,6 +22,7 @@ public sealed class ReliquaryServer : IDisposable
     {
         _context = context;
         _guard = new ReliquaryGuard(context.Log);
+        _finds = new AncientFinds(context.Log);
         _requests = new ReliquaryRequests(_guard, context.Log);
         context.Tick.Pre += OnStep;
 
@@ -29,8 +31,9 @@ public sealed class ReliquaryServer : IDisposable
         Try("the message about sockets", () => [Events.On<ContainerTransferEvent>(OnTransfer, receiveCanceled: true)]);
         Try("blocking the chest upgrade", () => [Events.On<ContainerActionEvent>(OnContainerAction)]);
         Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
+        Try("drops from Ancient creatures", () => [Events.On<EntityDeathEvent>(_finds.OnDeath)]);
         Try("the /reliquary commands", () => Commands.RegisterAll(new ReliquaryCommands(_guard,
-            player => _requests.Nearest(player) is { } view && channel()?.SendTo(player, view) == true, _requests.AddCore, context.Log)));
+            player => _requests.Nearest(player) is { } view && channel()?.SendTo(player, view) == true, _requests.AddCore, _finds, context.Log)));
         Try("forgetting players who left", () => [Events.On<NetPeerLeftEvent>(e => _requests.Forget(e.Peer))]);
     }
 
@@ -54,6 +57,7 @@ public sealed class ReliquaryServer : IDisposable
     private void OnStep(in TickInfo tick)
     {
         _guard.Step();
+        _finds.Step();
         if (!_dataChecked && Capabilities.Is("kiln.saves") && Saves.WorldDataReady)
         {
             _dataChecked = true;
