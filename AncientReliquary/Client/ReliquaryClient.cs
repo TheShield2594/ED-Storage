@@ -20,8 +20,9 @@ public sealed class ReliquaryClient
         _channel = channel;
         _window = new ReliquaryWindow(
             refresh: box => _channel.SendToServer(new LookRequest(box, Open: false)),
-            move: (box, kind, entry, count) =>
-                _channel.SendToServer(new MoveRequest(++_number, box, kind, entry?.Item ?? 0, entry?.Gear ?? 0, count)) ? _number : 0);
+            move: (box, kind, entry, count, socket) =>
+                _channel.SendToServer(new MoveRequest(++_number, box, kind, entry?.Item ?? 0, entry?.Gear ?? 0, count, socket)) ? _number : 0,
+            roomOf: KeepingCores.RoomOf);
 
         try
         {
@@ -45,7 +46,7 @@ public sealed class ReliquaryClient
 
     public void OnView(BoxView view)
     {
-        if (view.Slots > 0) _ourBox = view.Box;
+        if (view.Usable) _ourBox = view.Box;
         _window.Show(view);
     }
 

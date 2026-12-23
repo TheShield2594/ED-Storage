@@ -13,6 +13,8 @@ public sealed class ReliquaryServer : IDisposable
     private readonly ReliquaryGuard _guard;
     private readonly ReliquaryRequests _requests;
     private readonly List<IDisposable> _registered = [];
+    private const long TellAgainMs = 15000;
+    private readonly Dictionary<EntityId, long> _toldAt = [];
     private bool _dataChecked;
 
     public ReliquaryServer(ModContext context, Func<NetChannel?> channel)
@@ -23,12 +25,12 @@ public sealed class ReliquaryServer : IDisposable
         context.Tick.Pre += OnStep;
 
         // Each may be switched off by a game patch. Then we say so and go on without it.
-        Try("noticing new boxes at once", () => [Events.On<EntityJoinLevelEvent>(OnEntityJoin)]);
         Try("the message about a full box", () => [Events.On<BuildEvent>(OnBuild)]);
+        Try("the message about sockets", () => [Events.On<ContainerTransferEvent>(OnTransfer, receiveCanceled: true)]);
         Try("blocking the chest upgrade", () => [Events.On<ContainerActionEvent>(OnContainerAction)]);
         Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
         Try("the /reliquary commands", () => Commands.RegisterAll(new ReliquaryCommands(_guard,
-            player => _requests.Nearest(player) is { } view && channel()?.SendTo(player, view) == true, context.Log)));
+            player => _requests.Nearest(player) is { } view && channel()?.SendTo(player, view) == true, _requests.AddCore, context.Log)));
         Try("forgetting players who left", () => [Events.On<NetPeerLeftEvent>(e => _requests.Forget(e.Peer))]);
     }
 
@@ -59,17 +61,22 @@ public sealed class ReliquaryServer : IDisposable
         }
     }
 
-    private void OnEntityJoin(EntityJoinLevelEvent e)
-    {
-        if (e.TemplateName == ReliquaryBlock.Template) _guard.SearchSoon();
-    }
-
     private void OnBuild(BuildEvent e)
     {
         if (e.Outcome != BuildOutcome.DeniedByObject || !_guard.IsProtected(e.Target)) return;
         KilnFeatures.Tell(e.Player, _guard.IsBox(e.Target)
-            ? "The Ancient Reliquary still holds items. Empty it before you pick it up."
+            ? "The Ancient Reliquary still holds items or cores. Empty it before you pick it up."
             : AltarMessage);
+    }
+
+    /// <summary>The guard refused a move on the game's own chest screen. Say why, but not for every click.</summary>
+    private void OnTransfer(ContainerTransferEvent e)
+    {
+        if (e.DeniedByObject == 0 || !(_guard.IsBox(e.From) || _guard.IsBox(e.To))) return;
+        long now = Environment.TickCount64;
+        if (now - _toldAt.GetValueOrDefault(e.Player, -TellAgainMs) < TellAgainMs) return;
+        _toldAt[e.Player] = now;
+        KilnFeatures.Tell(e.Player, "Use the reliquary's own window to store items and change its cores. Beside the chest: Open, or type /reliquary open.");
     }
 
     private void OnAltarAction(AltarActionEvent e)

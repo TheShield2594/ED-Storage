@@ -11,31 +11,42 @@ public sealed record LookRequest(uint Box, bool Open) : INetMessage<LookRequest>
     public static LookRequest Decode(ref NetReader r) => new(r.UInt32(), r.Bool());
 }
 
-/// <summary>Player to server: a wish to move items. The server checks everything.</summary>
-public sealed record MoveRequest(uint Number, uint Box, Wish Kind, uint Item, uint Gear, long Count) : INetMessage<MoveRequest>
+/// <summary>Player to server: a wish to move items. <paramref name="Socket"/> only counts for cores. The server checks everything.</summary>
+public sealed record MoveRequest(uint Number, uint Box, Wish Kind, uint Item, uint Gear, long Count, int Socket = 0) : INetMessage<MoveRequest>
 {
-    public void Encode(NetWriter w) => w.UInt32(Number).UInt32(Box).Byte((byte)Kind).UInt32(Item).UInt32(Gear).Int64(Count);
+    public void Encode(NetWriter w) => w.UInt32(Number).UInt32(Box).Byte((byte)Kind).UInt32(Item).UInt32(Gear).Int64(Count).Int32(Socket);
     public static MoveRequest Decode(ref NetReader r) =>
-        new(r.UInt32(), r.UInt32(), (Wish)r.Byte(), r.UInt32(), r.UInt32(), r.Int64());
+        new(r.UInt32(), r.UInt32(), (Wish)r.Byte(), r.UInt32(), r.UInt32(), r.Int64(), r.Int32());
 }
 
-/// <summary>Server to player: what the box and the player's backpack hold. Slots 0 means: not a box you can use from here.</summary>
-public sealed record BoxView(uint Box, bool Open, int UsedSlots, int Slots, IReadOnlyList<Entry> Stored, IReadOnlyList<Entry> Backpack)
+/// <summary>Server to player: what the box and the player's backpack hold. <paramref name="Cores"/> is the core in each socket,
+/// 0 for none; <paramref name="Capacity"/> is how many stacks they make room for.</summary>
+/// <param name="Usable">False: this is not a box you can use from here.</param>
+public sealed record BoxView(uint Box, bool Usable, bool Open, int Used, int Capacity, IReadOnlyList<uint> Cores,
+    IReadOnlyList<Entry> Stored, IReadOnlyList<Entry> Backpack)
     : INetMessage<BoxView>
 {
     private const int MostEntries = 4096;
 
-    public static BoxView None(uint box) => new(box, false, 0, 0, [], []);
+    public static BoxView None(uint box) => new(box, false, false, 0, 0, new uint[BoxSpace.Sockets], [], []);
 
     public void Encode(NetWriter w)
     {
-        w.UInt32(Box).Bool(Open).Int32(UsedSlots).Int32(Slots);
+        w.UInt32(Box).Bool(Usable).Bool(Open).Int32(Used).Int32(Capacity);
+        for (int i = 0; i < BoxSpace.Sockets; i++) w.UInt32(Cores[i]);
         Write(w, Stored);
         Write(w, Backpack);
     }
 
     public static BoxView Decode(ref NetReader r) =>
-        new(r.UInt32(), r.Bool(), r.Int32(), r.Int32(), Read(ref r), Read(ref r));
+        new(r.UInt32(), r.Bool(), r.Bool(), r.Int32(), r.Int32(), ReadCores(ref r), Read(ref r), Read(ref r));
+
+    private static uint[] ReadCores(ref NetReader r)
+    {
+        uint[] cores = new uint[BoxSpace.Sockets];
+        for (int i = 0; i < cores.Length; i++) cores[i] = r.UInt32();
+        return cores;
+    }
 
     private static void Write(NetWriter w, IReadOnlyList<Entry> entries)
     {

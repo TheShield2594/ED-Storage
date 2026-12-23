@@ -2,7 +2,7 @@
 
 This sets up a throwaway server on the same PC you play on. Never point it at your real world.
 
-**Do not use 0.2.0.** With two boxes, or after picking up an empty one, it could switch itself off and leave boxes unprotected. 0.3.0 fixes that.
+**Do not use 0.2.0.** With two boxes, or after picking up an empty one, it could switch itself off and leave boxes unprotected. 0.3.0 and later fix that.
 
 Already checked on a real server without a player: see "Checked here" in [findings.md](findings.md). **What still needs you: everything a player sees or does.**
 
@@ -57,7 +57,7 @@ Your join passwords are in `~/reliquary-test/server/enshrouded_server.json`. Use
 
 ## 3. Install the mod
 
-Use `ancient-reliquary-0.3.0.kiln`, or build it with the package command in `CLAUDE.md`.
+Use `ancient-reliquary-0.4.0.kiln`, or build it with the package command in `CLAUDE.md`.
 
 - **Server:** copy it to `~/reliquary-test/server/kiln/mods/`. Delete any older `ancient-reliquary` file there.
 - **Your game:** add the same file in the Kiln Launcher.
@@ -78,8 +78,8 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.3.0 loaded on the dedicated server.` and `the world is running.` |
-| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.3.0 loaded on the game client.` |
+| Server log | `Ancient Reliquary 0.4.0 loaded on the dedicated server.` and `the world is running.` |
+| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.4.0 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |
 
@@ -91,11 +91,13 @@ Stop it with:
 
 ## 5. Milestone 2 test
 
+**Since 0.4.0 the box holds nothing without a core.** Craft five Radiant Keeping Cores at the Workbench (20 Wood Logs and 20 Stone each) and set them first, as in part 7.
+
 Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft the **Ancient Reliquary** there from 5 Wood Logs. Place it inside the base. It looks like the Enormous Magic Chest for now.
 
 | # | Do this | Pass |
 |---|---|---|
-| 1 | Open the box and close our window with Esc | The normal chest screen is there. You can reach all 120 slots, sort works |
+| 1 | Open the box and close our window with Esc | The normal chest screen is there. You can scroll to the last slots. Sorting is refused, with a message: that is new and intended |
 | 2 | Put in a worn, upgraded weapon with a gem, and some materials. Note its stats. Restart the server, rejoin, take the weapon out | Level, perks, gem and durability are the same |
 | 3 | Pick up the box while it holds something | Refused, with a chat message. The items are still in it |
 | 4 | Pick up or abandon the Flame Altar while the box holds something | Refused, with a chat message |
@@ -135,6 +137,26 @@ Put wood in the box as several stacks, plus a few other items and two weapons of
 | 10 | Use only a controller | You can reach everything |
 
 With a friend: both open the box and withdraw the same item at once. Together you get what was there, no more.
+
+## 7. Milestone 4 test
+
+Start with a new, empty box. Craft two **Kindled Keeping Cores** (10 Wood Logs and 10 Stone each) and one **Radiant Keeping Core** (20 and 20) at the Workbench. They look like a Shroud Core and an Archaic Core for now.
+
+| # | Do this | Pass |
+|---|---|---|
+| 1 | Open the box and deposit something | "0 of 0 stacks", and nothing goes in |
+| 2 | Choose an empty socket at the bottom right | The best core in your backpack goes in. If the window fails, use `/reliquary addcore` |
+| 3 | Set a Kindled core alone and store more than 12 stacks | It stops at 12 and says another core would make room |
+| 4 | Choose the socket to take that core out | Refused. It says how many stacks must go first |
+| 5 | Choose the Radiant core in your backpack, then the filled socket | They swap, and the room is 23 |
+| 6 | Set a second core, then take one out while the rest still fits | It comes out |
+| 7 | Close our window with Esc. On the game's chest screen, try to drag a core out of the last slots | Refused, with a chat message |
+| 8 | Same screen, with a full box: drag an item in | Refused |
+| 9 | Same screen, with room left: drag one item in, take one out | Both work. Quick deposit and sort are refused |
+| 10 | Craft at a station with materials only in the box | It works, and the cores stay |
+| 11 | Restart the server | Cores and items are as before |
+
+**A box from 0.3.0** keeps its items. It takes nothing new until its cores have room for them.
 
 ### Optional: bigger stacks
 

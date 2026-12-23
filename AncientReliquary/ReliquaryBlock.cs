@@ -13,9 +13,9 @@ public static class ReliquaryBlock
     public static void Define() => Blocks.Define(Name, new ContainerBlock
     {
         Name = "Ancient Reliquary",
-        Description = "A relic chest of the Ancients. It keeps the goods of a whole base.",
+        Description = "A relic chest of the Ancients. It keeps only as much as its cores can remember.",
         WindowTitle = "Ancient Reliquary",
-        Slots = BoxRules.Slots(),
+        Slots = BoxRules.MaxSlots,
         CraftingStock = true, // stations craft from it, like from a magic chest
         AreaDeposit = false,
 

@@ -3,7 +3,7 @@
     <!-- Never change KilnModId once real items are stored: saved boxes and items point to it. -->
     <KilnModId>ancient-reliquary</KilnModId>
     <KilnModName>Ancient Reliquary</KilnModName>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Description>A relic chest of the Ancients that keeps a whole base's goods in one place.</Description>
     <Nullable>enable</Nullable>
 

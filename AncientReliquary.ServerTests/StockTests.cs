@@ -27,25 +27,25 @@ public sealed partial class ServerTestsMod
         foreach (int n in new[] { 100, 50, 30 }) await Give(bag, Wood.Id, n, null, GiveOptions.NoMerge);
         Assert.Equal(3, Items.Read(bag)!.UsedSlots);
 
-        Assert.Equal(new Moved(120, false), await Storage.Move([bag], [box], Plain(Wood), 120, () => true));
-        Assert.Equal(1, Items.Read(box)!.UsedSlots);
+        Assert.Equal(new Moved(120, false), await Storage.Move(Side.Backpack(bag), Side.Boxes(box), Plain(Wood), 120, () => true));
+        Assert.Equal(1, Storage.SpaceOf(box)!.Used);
         Assert.Equal(60, Items.Read(bag)!.Count(Wood.Id));
         Assert.Equal(1, Items.Read(bag)!.UsedSlots);
 
-        Assert.Equal(new Moved(120, false), await Storage.Move([box], [bag], Plain(Wood), 9999, () => true));
-        Assert.Equal((0, 180), (Items.Read(box)!.UsedSlots, Items.Read(bag)!.Count(Wood.Id)));
+        Assert.Equal(new Moved(120, false), await Storage.Move(Side.Boxes(box), Side.Backpack(bag), Plain(Wood), 9999, () => true));
+        Assert.Equal((0, 180), (Storage.SpaceOf(box)!.Used, Items.Read(bag)!.Count(Wood.Id)));
 
-        Assert.Equal(new Moved(0, false), await Storage.Move([bag], [box], Plain(Wood), 50, () => false));
+        Assert.Equal(new Moved(0, false), await Storage.Move(Side.Backpack(bag), Side.Boxes(box), Plain(Wood), 50, () => false));
         Assert.Equal(180, Items.Read(bag)!.Count(Wood.Id));
 
         // big stacks: a part (the game splits off 128 at most), then a whole one onto another
         await Give(box, Wood.Id, Wood.MaxStack);
         long half = Wood.MaxStack / 2;
-        Assert.Equal(new Moved(half, false), await Storage.Move([box], [bag], Plain(Wood), half, () => true));
+        Assert.Equal(new Moved(half, false), await Storage.Move(Side.Boxes(box), Side.Backpack(bag), Plain(Wood), half, () => true));
         Assert.Equal((half, 180 + half), ((long)Items.Read(box)!.Count(Wood.Id), (long)Items.Read(bag)!.Count(Wood.Id)));
         await Give(box, Wood.Id, Wood.MaxStack);
         long all = Items.Read(box)!.Count(Wood.Id);
-        Assert.Equal(new Moved(all, false), await Storage.Move([box], [bag], Plain(Wood), all, () => true));
+        Assert.Equal(new Moved(all, false), await Storage.Move(Side.Boxes(box), Side.Backpack(bag), Plain(Wood), all, () => true));
         Assert.Equal(180 + half + all, (long)Items.Read(bag)!.Count(Wood.Id));
     }
 
@@ -56,17 +56,17 @@ public sealed partial class ServerTestsMod
         await Give(box, Wood.Id, 500);
         for (int i = 0; i < 12; i++) await Give(box, Wood.Id, 20, null, GiveOptions.NoMerge);
 
-        var a = Storage.Move([box], [one], Plain(Wood), 600, () => true);
-        var b = Storage.Move([box], [two], Plain(Wood), 600, () => true);
+        var a = Storage.Move(Side.Boxes(box), Side.Backpack(one), Plain(Wood), 600, () => true);
+        var b = Storage.Move(Side.Boxes(box), Side.Backpack(two), Plain(Wood), 600, () => true);
         long moved = (await a).Count + (await b).Count;
         t.Log.Info($"two took {a.Result.Count} and {b.Result.Count} of 740");
         Assert.Equal(740L, moved);
         Assert.Equal((0, a.Result.Count, b.Result.Count),
-            (Items.Read(box)!.UsedSlots, (long)Items.Read(one)!.Count(Wood.Id), (long)Items.Read(two)!.Count(Wood.Id)));
+            (Storage.SpaceOf(box)!.Used, (long)Items.Read(one)!.Count(Wood.Id), (long)Items.Read(two)!.Count(Wood.Id)));
 
         // and one putting in while the other takes out
-        var c = Storage.Move([one], [box], Plain(Wood), 9999, () => true);
-        var d = Storage.Move([box], [two], Plain(Wood), 300, () => true);
+        var c = Storage.Move(Side.Backpack(one), Side.Boxes(box), Plain(Wood), 9999, () => true);
+        var d = Storage.Move(Side.Boxes(box), Side.Backpack(two), Plain(Wood), 300, () => true);
         await Task.WhenAll(c, d);
         Assert.Equal(740, new[] { box, one, two }.Sum(x => Items.Read(x)!.Count(Wood.Id)));
     }
@@ -80,11 +80,12 @@ public sealed partial class ServerTestsMod
         await t.Ticks(5); // the game sets level and rarity a moment later
         var before = Snapshot(box);
 
-        var entries = Stock.Combine(Storage.Read([box]));
+        var entries = Stock.Combine(Storage.Read(Side.Boxes(box)));
         Assert.Equal(2, entries.Count);
-        Assert.Equal(new Moved(1, false), await Storage.Move([box], [bag], entries[1], 1, () => true));
+        Assert.Equal(new Moved(1, false), await Storage.Move(Side.Boxes(box), Side.Backpack(bag), entries[1], 1, () => true));
         Assert.Equal(before[1] with { Slot = "" }, Snapshot(bag).Single() with { Slot = "" });
-        Assert.Equal(before[0], Snapshot(box).Single());
+        Assert.Equal(before[0], Snapshot(box)[0]);
+        Assert.Equal(1, Storage.SpaceOf(box)!.Used);
     }
 
     [KilnTest(Order = 14, TimeoutSeconds = 120)]
@@ -96,9 +97,9 @@ public sealed partial class ServerTestsMod
         for (int i = 0; i < slots - 1; i++) await Give(bag, Wood.Id, max);
         await Give(bag, Wood.Id, max - 40);
         await Give(box, Wood.Id, 100);
-        Assert.Equal(new Moved(40, true), await Storage.Move([box], [bag], Plain(Wood), 100, () => true));
+        Assert.Equal(new Moved(40, true), await Storage.Move(Side.Boxes(box), Side.Backpack(bag), Plain(Wood), 100, () => true));
         Assert.Equal((60, slots * max), (Items.Read(box)!.Count(Wood.Id), Items.Read(bag)!.Count(Wood.Id)));
-        Assert.Equal(new Moved(0, true), await Storage.Move([box], [bag], Plain(Wood), 60, () => true));
+        Assert.Equal(new Moved(0, true), await Storage.Move(Side.Boxes(box), Side.Backpack(bag), Plain(Wood), 60, () => true));
 
         t.Log.Info("ready for the removal test: " + string.Join("; ", StackSizes.Oversized()));
         Assert.True((await Saves.Request()).Success, "the world must save");
@@ -146,6 +147,9 @@ public sealed partial class ServerTestsMod
         await Give(second, Wood.Id, 5);
         await t.Ticks(400); // several searches with two boxes: sorting them once failed
         Assert.True(IsProtected(second), "with two boxes the filled one must be protected");
+        foreach (InventorySlot s in Items.Read(box)!.Slots.Where(s => !s.IsEmpty).ToList()) Assert.True((await Items.Take(box, s.Item, s.Count, s.Slot)).Ok, "emptying");
+        await t.Ticks(5);
+        Assert.False(IsProtected(box), "an empty box is not protected");
         Assert.True(Build.RemoveProp(box, InBase), "an empty box may go");
         await t.Ticks(30); // the guard has not searched again yet
         Assert.True(IsProtected(second), "the other box must stay protected");
@@ -163,11 +167,11 @@ public sealed partial class ServerTestsMod
 
     private static Entry Plain(ItemInfo item) => new(item.Id.Value, 0, 0, 0, 0, item.MaxStack);
 
-    /// <summary>An empty box and two empty small chests, in a base.</summary>
+    /// <summary>A box with one Radiant core and nothing else, and two empty small chests, in a base.</summary>
     private static async Task<(EntityId Box, EntityId One, EntityId Two)> Setup(TestContext t)
     {
         WorldPosition home = await EnsureBase(t);
-        foreach (EntityId old in Items.FindInventories().Where(c => Spawn.Inspect(c)?.TemplateName is BoxTemplate or GameChest).ToList())
+        foreach (EntityId old in Items.FindInventories().Where(c => Spawn.Inspect(c)?.TemplateName is BoxTemplate or GameChestTemplate).ToList())
         {
             foreach (InventorySlot s in Items.Read(old)!.Slots.Where(s => !s.IsEmpty).ToList())
                 Assert.True((await Items.Take(old, s.Item, s.Count, s.Slot)).Ok, "clearing");
@@ -178,6 +182,7 @@ public sealed partial class ServerTestsMod
         EntityId[] made = [Build.PlaceProp(BoxTemplate, Near(home, 0), null, 0, InBase), Build.PlaceProp(GameChest, Near(home, 1), null, 0, InBase),
             Build.PlaceProp(GameChest, Near(home, 2), null, 0, InBase)];
         await t.Until(() => made.All(m => Items.Read(m) is { Initialized: true }), TimeSpan.FromSeconds(10), "the inventories");
+        await AddCore(made[0], made[1], 0, Radiant);
         return (made[0], made[1], made[2]);
     }
 }

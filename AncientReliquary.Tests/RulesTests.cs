@@ -33,5 +33,5 @@ public sealed class RulesTests
 
     [Fact]
     public void A_box_never_asks_for_more_slots_than_Kiln_allows() =>
-        Assert.InRange(BoxRules.Slots(), 1, BoxRules.MaxSlots);
+        Assert.InRange(BoxSpace.FirstSocket + BoxSpace.Sockets, 1, BoxRules.MaxSlots);
 }

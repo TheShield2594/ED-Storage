@@ -1,7 +1,7 @@
 namespace AncientReliquary.Rules;
 
 /// <summary>What a player asks the server to do.</summary>
-public enum Wish : byte { Withdraw = 0, Deposit = 1, DepositMatching = 2 }
+public enum Wish : byte { Withdraw = 0, Deposit = 1, DepositMatching = 2, SetCore = 3, TakeCore = 4 }
 
 /// <summary>May the server do what a player's game asked for? The game checks none of this for us.</summary>
 public static class RequestRules
@@ -15,10 +15,12 @@ public static class RequestRules
     /// <summary>Requests are numbered, so one that arrives twice runs once.</summary>
     public static bool IsNew(uint number, uint lastNumber) => number > lastNumber;
 
-    public static bool IsSensible(Wish kind, uint item, long count) => kind switch
+    public static bool IsSensible(Wish kind, uint item, long count, int socket) => kind switch
     {
         Wish.Withdraw or Wish.Deposit => item != 0 && count > 0,
         Wish.DepositMatching => true,
+        Wish.SetCore => item != 0 && socket is >= 0 and < BoxSpace.Sockets,
+        Wish.TakeCore => socket is >= 0 and < BoxSpace.Sockets,
         _ => false,
     };
 
@@ -29,7 +31,7 @@ public static class RequestRules
         if (kind == Wish.DepositMatching && wanted == 0) return "Nothing in your backpack matches what is stored.";
         string verb = taking ? "Took" : "Stored";
         if (moved >= wanted) return $"{verb} {moved:N0}.";
-        string why = full ? taking ? "Backpack full. " : "The reliquary is full. "
+        string why = full ? taking ? "Backpack full. " : "The reliquary is full. Another Keeping Core would make room. "
             : taking ? "The rest is no longer there. " : "Items you wear, hold or keep on the action bar stay with you. ";
         return moved == 0 ? why.TrimEnd() + " Nothing moved." : $"{why}{verb} {moved:N0} of {wanted:N0}.";
     }

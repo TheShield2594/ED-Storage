@@ -83,15 +83,15 @@ public sealed class StockTests
     {
         Assert.True(RequestRules.IsNew(5, 4));
         Assert.False(RequestRules.IsNew(5, 5));
-        Assert.False(RequestRules.IsSensible(Wish.Withdraw, Wood, 0));
-        Assert.False(RequestRules.IsSensible(Wish.Deposit, Wood, -5));
-        Assert.False(RequestRules.IsSensible((Wish)9, Wood, 5));
+        Assert.False(RequestRules.IsSensible(Wish.Withdraw, Wood, 0, 0));
+        Assert.False(RequestRules.IsSensible(Wish.Deposit, Wood, -5, 0));
+        Assert.False(RequestRules.IsSensible((Wish)9, Wood, 5, 0));
     }
 
     [Theory]
     [InlineData(Wish.Withdraw, 100, 100, false, "Took 100.")]
     [InlineData(Wish.Withdraw, 100, 40, true, "Backpack full. Took 40 of 100.")]
-    [InlineData(Wish.Deposit, 100, 0, true, "The reliquary is full. Nothing moved.")]
+    [InlineData(Wish.Deposit, 100, 0, true, "The reliquary is full. Another Keeping Core would make room. Nothing moved.")]
     [InlineData(Wish.DepositMatching, 0, 0, false, "Nothing in your backpack matches what is stored.")]
     public void The_player_hears_what_really_moved(Wish wish, long wanted, long moved, bool full, string text) =>
         Assert.Equal(text, RequestRules.Answer(wish, wanted, moved, full));
@@ -99,16 +99,17 @@ public sealed class StockTests
     [Fact]
     public void Messages_survive_the_trip()
     {
-        var view = new BoxView(9, true, 2, 120, [new Entry(Wood, 0, 5_000_000_000, 0, 0, 1000)], [new Entry(Sword, 77, 1, 25, 3, 1)]);
+        var view = new BoxView(9, true, true, 2, 24, [5, 0, 0, 0, 5], [new Entry(Wood, 0, 5_000_000_000, 0, 0, 1000)], [new Entry(Sword, 77, 1, 25, 3, 1)]);
         NetWriter writer = new();
         view.Encode(writer);
         NetReader reader = new(writer.WrittenSpan);
         BoxView back = BoxView.Decode(ref reader);
-        Assert.Equal((view.Box, view.Open, view.UsedSlots, view.Slots), (back.Box, back.Open, back.UsedSlots, back.Slots));
+        Assert.Equal((view.Box, view.Usable, view.Open, view.Used, view.Capacity), (back.Box, back.Usable, back.Open, back.Used, back.Capacity));
+        Assert.Equal(view.Cores, back.Cores);
         Assert.Equal(view.Stored, back.Stored);
         Assert.Equal(view.Backpack, back.Backpack);
 
-        var move = new MoveRequest(3, 9, Wish.Deposit, Sword, 77, 1);
+        var move = new MoveRequest(3, 9, Wish.Deposit, Sword, 77, 1, 4);
         writer = new();
         move.Encode(writer);
         reader = new(writer.WrittenSpan);

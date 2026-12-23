@@ -5,17 +5,19 @@ using Kiln;
 namespace AncientReliquary.Client;
 
 /// <summary>
-/// The box's window: backpack on the left, the combined contents on the right, amount and buttons below. Everything that uses
+/// The box's window: backpack on the left, the combined contents and the sockets on the right, amount and
+/// buttons below. Everything that uses
 /// Kiln's experimental window kit is in this file. Kiln draws it on its own thread, so new data arrives as whole objects.
 /// </summary>
 public sealed class ReliquaryWindow
 {
     private const int Columns = 8;
-    private const float Gap = 6;
+    private const float Gap = 6, SocketRow = 108, SocketSize = 72;
     private const long RefreshMs = 1000, GiveUpMs = 15000;
 
     private readonly Action<uint> _refresh;
-    private readonly Func<uint, Wish, Entry?, long, uint> _move;
+    private readonly Func<uint, Wish, Entry?, long, int, uint> _move;
+    private readonly Func<uint, int> _roomOf;
     private readonly UiKit _kit = new();
     private readonly UiScreen _screen;
 
@@ -29,8 +31,11 @@ public sealed class ReliquaryWindow
     private Entry? _chosen;
     private long _amount = 1;
 
-    public ReliquaryWindow(Action<uint> refresh, Func<uint, Wish, Entry?, long, uint> move)
+    /// <param name="move">Box, wish, entry, amount, socket. Gives the request's number, or 0 if it was not sent.</param>
+    /// <param name="roomOf">How many stacks an item makes room for as a core; 0 for anything else.</param>
+    public ReliquaryWindow(Action<uint> refresh, Func<uint, Wish, Entry?, long, int, uint> move, Func<uint, int> roomOf)
     {
+        _roomOf = roomOf;
         _refresh = refresh;
         _move = move;
         _screen = Ui.Screen("Ancient Reliquary", Draw, new UiScreenOptions { Width = 1560, Height = 900, ClassicLook = false });
@@ -43,7 +48,7 @@ public sealed class ReliquaryWindow
     /// <summary>The server's latest view of the box.</summary>
     public void Show(BoxView view)
     {
-        if (view.Open && view.Slots > 0)
+        if (view.Open && view.Usable)
         {
             if (view.Box != _view.Box) (_chosen, _search) = (null, "");
             (_message, _view) = ("", view);
@@ -52,7 +57,7 @@ public sealed class ReliquaryWindow
         else if (_screen.IsOpen && view.Box == _view.Box)
         {
             _view = view;
-            if (view.Slots == 0) _screen.Close(); // too far away, or the box is gone
+            if (!view.Usable) _screen.Close(); // too far away, or the box is gone
         }
     }
 
@@ -82,7 +87,7 @@ public sealed class ReliquaryWindow
 
         Panel(ui, k, new UiRect(all.X, all.Y, leftWidth, height), "Backpack", "", view.Backpack, fromBox: false);
         Panel(ui, k, new UiRect(all.X + leftWidth + gap, all.Y, all.Width - leftWidth - gap, height),
-            "Stored", $"{view.UsedSlots} of {view.Slots} slots", view.Stored, fromBox: true);
+            "Stored", $"{view.Used} of {view.Capacity} stacks", view.Stored, fromBox: true);
         Foot(ui, k, new UiRect(all.X, all.Y + height + gap, all.Width, footHeight), view);
     }
 
@@ -95,9 +100,11 @@ public sealed class ReliquaryWindow
         {
             k.BookHead(area, title, counter);
             var (search, list, foot) = k.BookLayout(area);
-            list = list with { Height = foot.Y + foot.Height - list.Y };
+            float sockets = fromBox ? k.U(SocketRow) : 0;
+            list = list with { Height = foot.Y + foot.Height - list.Y - sockets };
             if (fromBox)
             {
+                SocketsRow(ui, k, new UiRect(foot.X, list.Y + list.Height, foot.Width, sockets));
                 ui.PlaceNextWidget(search.X, search.Y, search.X + search.Width, search.Y + search.Height);
                 ui.SearchField("##search", ref _search, "Search the reliquary");
                 entries = Stock.Search(entries, _search, NameOf);
@@ -114,7 +121,8 @@ public sealed class ReliquaryWindow
             {
                 if (entries.Count == 0)
                 {
-                    string empty = !fromBox ? "Your backpack is empty." : _search.Length > 0 ? "Nothing matches." : "The reliquary is empty.";
+                    string empty = !fromBox ? "Your backpack is empty." : _search.Length > 0 ? "Nothing matches."
+                        : _view.Capacity == 0 ? "Without a Keeping Core it holds nothing. Set one below." : "The reliquary is empty.";
                     k.EmptyState(list, empty);
                 }
                 else Grid(ui, k, list, id, entries, fromBox);
@@ -122,6 +130,38 @@ public sealed class ReliquaryWindow
             ui.EndChild();
         }
         finally { ui.EndGamePanel(); }
+    }
+
+    /// <summary>The five sockets. Choosing a filled one takes the core out; an empty one takes the core chosen in the backpack,
+    /// or else the best one there.</summary>
+    private void SocketsRow(UiDraw ui, UiKit k, UiRect row)
+    {
+        k.Rule(row.X, row.X + row.Width, row.Y + k.U(8));
+        BoxView view = _view;
+        float side = k.U(SocketSize), y = row.Y + k.U(22);
+        float labelX = row.X + view.Cores.Count * (side + k.U(12)) + k.U(4);
+        k.Text(labelX, y + side / 2 - k.U(12), k.Fit("Keeping Cores", GameTextStyle.UiSecondary, 21, row.X + row.Width - labelX), GameTextStyle.UiSecondary, 21, UiToken.Sub);
+        Entry? held = !_fromBox && _chosen is { } c && _roomOf(c.Item) > 0 ? c : null;
+        for (int i = 0; i < view.Cores.Count; i++)
+        {
+            uint core = view.Cores[i];
+            float x = row.X + i * (side + k.U(12));
+            var (clicked, item) = k.Hit("##socket" + i, x, y, x + side, y + side, disabled: Waiting);
+            k.ItemSlot(x, y, x + side, y + side, core == 0 ? null : Ui.ItemImage(new ItemId(core)), false, item,
+                corner: core == 0 ? null : _roomOf(core).ToString());
+            bool swap = core != 0 && held != null && held.Item != core;
+            if (item.Hovered || (item.Focused && k.NavVisible))
+            {
+                string tip = core == 0 ? "Empty socket. Choose it to set a Keeping Core."
+                    : $"{NameOf(core)}: room for {_roomOf(core)} stacks. Choose it to {(swap ? "swap it" : "take it out")}.";
+                k.Tip(x, y + side, tip, row.X + row.Width);
+            }
+            if (!clicked) continue;
+            Entry? best = held ?? view.Backpack.Where(e => _roomOf(e.Item) > 0).MaxBy(e => _roomOf(e.Item));
+            if (core != 0) Ask(swap ? Wish.SetCore : Wish.TakeCore, swap ? held : null, 1, i);
+            else if (best != null) Ask(Wish.SetCore, best, 1, i);
+            else _message = "There is no Keeping Core in your backpack. Craft one at a Workbench.";
+        }
     }
 
     private void Grid(UiDraw ui, UiKit k, UiRect list, string id, IReadOnlyList<Entry> entries, bool fromBox)
@@ -179,15 +219,17 @@ public sealed class ReliquaryWindow
         if (_chosen is { } entry) Ask(_fromBox ? Wish.Withdraw : Wish.Deposit, entry, amount);
     }
 
-    private void Ask(Wish kind, Entry? entry, long amount)
+    private void Ask(Wish kind, Entry? entry, long amount, int socket = 0)
     {
         if (Waiting) return;
         _movedAt = Environment.TickCount64;
         _message = "";
-        uint number = _move(_view.Box, kind, entry, amount);
+        uint number = _move(_view.Box, kind, entry, amount, socket);
         if (number == 0) _message = "Not connected to the server.";
         else _asked = number;
     }
 
-    private static string NameOf(Entry entry) => Items.DisplayName(Items.ShownAs(new ItemId(entry.Item))) ?? "Unknown item";
+    private static string NameOf(Entry entry) => NameOf(entry.Item);
+
+    private static string NameOf(uint item) => Items.DisplayName(Items.ShownAs(new ItemId(item))) ?? "Unknown item";
 }

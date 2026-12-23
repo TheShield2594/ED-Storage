@@ -1,6 +1,6 @@
-# Plan: milestones 1 to 3
+# Plan: milestones 1 to 4
 
-**Milestones 2 and 3 are built and waiting for the owner's test. Milestone 4 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
+**Milestones 2, 3 and 4 are built and waiting for the owner's test. Milestone 5 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
 
 ## Decided by the owner (2026-12-23)
 
@@ -81,6 +81,29 @@ It opens the game's normal chest screen. Our own screen comes in milestone 3.
 **How you test it:** the milestone 3 table in [testing-linux.md](testing-linux.md).
 
 **Open question for the owner:** turn bigger stacks on? See "Bigger stacks" in [findings.md](findings.md).
+
+## Milestone 4: Keeping Cores set the capacity
+
+The owner left the design to Claude. Chosen, and easy to change in `KeepingCores.cs` before release:
+
+| Choice | Why |
+|---|---|
+| 5 sockets | As in the approved picture of the box |
+| No core, no room | The lore says so, and it makes the first core matter |
+| Kindled Keeping Core: 12 stacks | Five hold 60, a bit less than the game's biggest chest (72) |
+| Radiant Keeping Core: 23 stacks | Five hold 115, which with the 5 sockets is Kiln's limit of 120 |
+| Room is counted in stacks, not in fixed slots | A core can be taken out whenever the rest still fits, wherever the items lie |
+| Cheap recipes from wood and stone | For testing only. The real ones are milestone 5 |
+
+**Build:**
+
+1. Two craftable cores, which are real items in the box's last 5 slots.
+2. A row of sockets in our window: set, swap, take out. `/reliquary addcore` does the first without the window.
+3. A core whose room is in use cannot be taken out. The game's own chest screen cannot touch the sockets, nor put more into a full box.
+
+**How you test it:** the milestone 4 table in [testing-linux.md](testing-linux.md).
+
+**Boxes from 0.3.0** keep every item, but take nothing new until enough cores are set.
 
 ## Added to later milestones
 

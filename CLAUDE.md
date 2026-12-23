@@ -2,7 +2,7 @@
 
 An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** milestones 2 and 3 built, waiting for the owner's test of both. Do not start milestone 4 until they say so.
+**Status:** milestones 2, 3 and 4 built, waiting for the owner's test of all three. Do not start milestone 5 until they say so.
 
 ## Read first
 
@@ -29,7 +29,7 @@ An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base'
 6. Final models, icons and UI
 7. Multiplayer testing, packaging, install steps for G-Portal and friends
 
-V1 is one box in one base. Do not build linked boxes or Flame-level capacity yet, but do not block them: storage code takes a *list* of containers, each box has a permanent id, and one function decides capacity.
+V1 is one box in one base. Do not build linked boxes or Flame-level capacity yet, but do not block them: storage code takes a *list* of containers, each box has a permanent id, and one class decides capacity (`Rules/BoxSpace.cs`).
 
 ## Item safety
 
@@ -41,6 +41,8 @@ Items must never be lost or duplicated.
 - Merge only truly identical stacks. Show gear one by one.
 - For every request, check the sender, the distance and that the target is our box. The game does not check these.
 - Refuse to remove a box that holds anything, or a drive whose space is in use.
+- Anything we put into a box goes to a slot we name (`BoxSpace.Place`). If the game chose, it could land in a socket or beyond the cores' room.
+- Never make a Keeping Core an ingredient of any recipe: stations craft from the box and would pull it out of its socket.
 - Protection is lost on restart because entity ids change. Find the boxes and protect them again.
 - Saved data carries a version number. Call `Saves.Backup` before changing the format.
 - Never change the mod id, block names or item names after release. Saved items point to them.
@@ -78,7 +80,7 @@ Before handing a milestone over, test the server half on a real dedicated server
 ## Code layout
 
 - Rules (grouping, search, capacity) go in plain C# with no Kiln calls, covered by offline tests.
-- The window (`Client/ReliquaryWindow.cs`) holds all of Kiln's experimental window kit. `Storage.cs` is the only place that moves stacks for players.
+- The window (`Client/ReliquaryWindow.cs`) holds all of Kiln's experimental window kit. `Storage.cs` and `Sockets.cs` are the only places that move stacks for players.
 - Keep Kiln calls in a few small classes, so a Kiln update breaks as little as possible.
 - Check that a Kiln feature is available before using it. The compiler warns with KILN121.
 - Read and change items only on the game's tick thread.
@@ -115,7 +117,7 @@ Copy to a local server (checked). Remove any `ancient-reliquary*.kiln` from its 
 dotnet build AncientReliquary -t:KilnDeploy -p:KilnServer="<server folder>"
 ```
 
-Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`, then `Stock`. They need `"materialStackMultiplier": 4` in the server's `kiln/config/ancient-reliquary.json`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
+Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`, then `Stock`, then `Core`, restart, run `Reloaded`. They need `"materialStackMultiplier": 4` in the server's `kiln/config/ancient-reliquary.json`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
 
 ```bash
 dotnet build AncientReliquary.ServerTests -t:KilnDeploy -p:KilnServer="<server folder>"

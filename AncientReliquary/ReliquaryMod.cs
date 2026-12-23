@@ -13,12 +13,15 @@ public sealed class ReliquaryMod : Mod
 
     /// <summary>
     /// Keep this tiny. If OnLoad throws, the box does not exist, and placed boxes AND THEIR ITEMS drop out of the world.
-    /// So it only defines the box. Everything else may fail alone: the screen here, the rest in <see cref="ReliquaryServer"/>.
+    /// So it only defines the box and its cores. Everything else may fail alone: the screen here, the rest in <see cref="ReliquaryServer"/>.
     /// </summary>
     public override void OnLoad()
     {
         if (Capabilities.Is("kiln.gamedata")) ReliquaryBlock.Define();
         else Log.Error("EMERGENCY: the Ancient Reliquary could not be defined on this game version. Stop the server now and restore a backup: placed boxes and their items are missing.");
+
+        try { KeepingCores.Define(); }
+        catch (Exception error) { Log.Error(error, "EMERGENCY: the Keeping Cores could not be defined. Stop the server now and restore a backup: cores in boxes and backpacks may be lost."); }
 
         string side = Kiln.Client.IsDedicatedServer ? "dedicated server" : "game client";
         Log.Info($"Ancient Reliquary {Context.Info.Version} loaded on the {side}.");

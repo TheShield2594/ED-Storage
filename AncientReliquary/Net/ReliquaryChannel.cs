@@ -6,7 +6,7 @@ namespace AncientReliquary.Net;
 public static class ReliquaryChannel
 {
     /// <summary>Raise this when a message changes shape. Players with another version are told to update.</summary>
-    private const string Version = "1";
+    private const string Version = "2";
 
     public static NetChannel Open(
         Action<LookRequest, NetContext> onLook, Action<MoveRequest, NetContext> onMove,

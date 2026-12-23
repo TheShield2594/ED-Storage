@@ -13,7 +13,7 @@ namespace AncientReliquary.ServerTests;
 public sealed partial class ServerTestsMod : Mod
 {
     private const string BoxTemplate = "ancient-reliquary.reliquary.prop";
-    private const string GameChest = "Prop_Storage_24_T1_Box";
+    private const string GameChest = "Prop_Storage_24_T1_Box", GameChestTemplate = "Prop_Decoration_T1_Storage_24"; // placed by one name, found by the other
     private const string Logs = "Material_T1_Wood_Logs";
     private static readonly BuildOptions InBase = new() { Flags = BuildFlags.InBases };
 
@@ -160,7 +160,13 @@ public sealed partial class ServerTestsMod : Mod
     private static EntityId FindBox() =>
         Spawn.Lookup(BoxTemplate) is { } template ? Spawn.Find(template.Id).FirstOrDefault() : EntityId.None;
 
-    private static bool IsProtected(EntityId box) => Gameplay.ProtectedObjects.Any(p => p.Object.Entity == box && p.Active);
+    /// <summary>May players not take this away?</summary>
+    private static bool IsProtected(EntityId box) =>
+        Gameplay.ProtectedObjects.Any(p => p.Object.Entity == box && p.Active && (p.Object.Deny & GameplayActions.Break) != 0);
+
+    /// <summary>The slots players cannot touch on the game's own chest screen.</summary>
+    private static List<int> LockedSlots(EntityId box) =>
+        [.. Gameplay.ProtectedObjects.Single(p => p.Object.Entity == box && p.Active && (p.Object.Deny & GameplayActions.Transfer) != 0).Object.Slots!];
 
     private static List<SlotCopy> Snapshot(EntityId owner) =>
         [.. Items.Read(owner)!.Slots.Select((s, i) => (s, i)).Where(x => !x.s.IsEmpty).Select(x =>

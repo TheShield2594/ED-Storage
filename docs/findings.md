@@ -9,7 +9,7 @@ Researched 2026-12-23. Updated the same day with milestone 1 results.
 - **Docs**: Kiln's documentation or source says so.
 - **Unknown**: nobody has shown it, so it needs a test in the game.
 
-**Tested on a real server** (milestones 1 and 2): see "Checked here" at the end. I have not used a game client, so anything a player sees or does is untested until the owner reports it.
+**Tested on a real server** (milestones 1 to 4): see "Checked here" at the end. I have not used a game client, so anything a player sees or does is untested until the owner reports it.
 
 ## Short answer
 
@@ -104,11 +104,12 @@ The game does not check distance or permission on transfers, so our server code 
 
 ### Drives
 
-Drives would be real items in reserved slots of the box. Server rules lock the slots that no drive has paid for.
+Drives (Keeping Cores) are real items in the last 5 slots of the box. The other 115 hold items. The room is a number of stacks, see `Rules/BoxSpace.cs`.
 
-- Example: 8 drive slots + 112 storage slots = 14 stacks per drive.
-- A drive can be removed only when enough storage slots are free without it.
-- **Side effect:** with some slots protected, Kiln also refuses moves where the game picks the slot, such as quick deposit. Deposits would then go through our own screen.
+- A drive can be removed only when the stacks in the box fit without it.
+- `Gameplay.ProtectObject` locks the sockets on the game's own chest screen. When the box is full, it locks every empty slot too.
+- **Side effect:** with some slots protected, Kiln also refuses moves where the game picks the slot, such as quick deposit, and sorting. Those go through our own window. (Docs)
+- **Never use a core as an ingredient.** Stations craft from the box, locked slots included.
 
 ### Recipes and creature drops
 
@@ -161,7 +162,7 @@ Raising stacks also adds the most room for the least work: at 4 times the size, 
 
 ### Using the box from crafting stations
 
-`ContainerBlock` has `CraftingStock = true`, which makes a box count as a magic chest for crafting in its base. (Docs) **Unknown:** whether stations can also use items in slots we have locked. Test 8 below covers it.
+`ContainerBlock` has `CraftingStock = true`, which makes a box count as a magic chest for crafting in its base. (Docs) Kiln's docs say a locked chest still feeds its stations. Test 8 below checks it in a game.
 
 ### An early source for the first drives
 
@@ -215,7 +216,7 @@ Each has a small test. Early ones come first because they could change the desig
 | 13 | Which backpack slots does the game refuse to give up (action bar, held item)? | Deposit from each | M3, needs a player |
 | 6 | Does gear keep its perks, gem and durability? Level, rarity and gem slot do | Move one marked item in and out, restart | M2, needs a player |
 | 7 | How wide is the crash gap between box and backpack? | Move an item, kill the server at once, compare | M2, M7, needs a player |
-| 8 | Do protected drive slots block quick deposit and base crafting? | Protect slots, try both | M4 |
+| 8 | Are the sockets really refused on the game's own chest screen? Does crafting from the box still work? The docs say yes to both | Milestone 4 table, tests 7 to 10 | M4, needs a player |
 | 9 | Which drop tables do Ancient constructs use? | `kiln catalog build`, then search | M5 |
 | 10 | Does a custom placed model show up for a player? | Place a plain test cube | Early M6 |
 | 11 | Does G-Portal run the current Kiln version? | Throwaway G-Portal world | M7 |
@@ -256,5 +257,18 @@ On a real Enshrouded dedicated server under Wine 11, in a throwaway world:
 - Two bugs from 0.2.0, fixed in 0.3.0: having two boxes, or picking up an empty box, could make Kiln switch the whole mod off, and with it the protection of every box.
 
 Not tested here: the window in a real game, opening it from the box, icons, a controller, and messages over a real connection. The window was only drawn in Kiln's preview tool, which has no game art.
+
+**Milestone 4**, same server, no player:
+
+- Both cores exist with their recipes at the Workbench. Their placeholder looks load.
+- Without a core nothing goes in. With one Kindled core the 13th stack is refused, while existing stacks still fill up.
+- A core in use stays. Swapping, setting and taking out never lost or doubled an item, also with two people taking the same core at once.
+- After a restart the cores are in their sockets, everything else is unchanged, and the protection is back.
+- A box with 120 stacks and no cores, as from 0.3.0, keeps them all through a restart, and `/reliquary empty` gets them out.
+- **Kiln does not report our box when it is placed** (`EntityJoinLevelEvent` stayed silent, even when asked for every kind of entity). 0.3.0 relied on it and could notice a new box up to a second late. 0.4.0 searches in every step instead, which takes 0.03 ms.
+- Kiln finds a placed chest under another name than the one it was placed by: `Prop_Storage_24_T1_Box` becomes `Prop_Decoration_T1_Storage_24`.
+- The game's Stone is `Build_TerrainMaterial_T1_Stone`.
+
+Not tested here: the socket row in a real game, and whether the game's own chest screen refuses the locked slots.
 
 Not tested: the backup before a format change. There is only one format so far.

@@ -46,3 +46,7 @@ The last point also explains a real limit: the game only saves placed objects in
 **Ancient Reliquary:** "A relic chest of the Ancients. It keeps only as much as its cores can remember."
 
 **Kindled Keeping Core:** "Taken from a gatherer and woken by the Flame. It remembers where things belong."
+
+**Radiant Keeping Core:** "Two rings hold a brighter light. It forgets nothing it was given."
+
+Two tiers are in the mod, one for each approved look. "Dormant" is not used yet.
