@@ -1,0 +1,80 @@
+using Kiln;
+
+namespace AncientReliquary;
+
+/// <summary>What runs while a world is open: guards the boxes, listens to players, offers the admin commands.</summary>
+public sealed class ReliquaryServer : IDisposable
+{
+    private const string AltarMessage =
+        "This Flame Altar keeps a filled Ancient Reliquary. Without it, the box and its items would vanish. Empty the box first.";
+
+    private readonly ModContext _context;
+    private readonly ReliquaryGuard _guard;
+    private readonly List<IDisposable> _registered = [];
+    private bool _dataChecked;
+
+    public ReliquaryServer(ModContext context)
+    {
+        _context = context;
+        _guard = new ReliquaryGuard(context.Log);
+        context.Tick.Pre += OnStep;
+
+        // Each may be switched off by a game patch. Then we say so and go on without it.
+        Try("noticing new boxes at once", () => [Events.On<EntityJoinLevelEvent>(OnEntityJoin)]);
+        Try("the message about a full box", () => [Events.On<BuildEvent>(OnBuild)]);
+        Try("blocking the chest upgrade", () => [Events.On<ContainerActionEvent>(OnContainerAction)]);
+        Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
+        Try("the /reliquary commands", () => Commands.RegisterAll(new ReliquaryCommands(_guard)));
+    }
+
+    public void Dispose()
+    {
+        _context.Tick.Pre -= OnStep;
+        foreach (IDisposable registration in _registered) registration.Dispose();
+        _guard.Clear();
+    }
+
+    private void Try(string what, Func<IEnumerable<IDisposable>> register)
+    {
+        try { _registered.AddRange(register()); }
+        catch (KilnUnavailableException error) { _context.Log.Error($"Off on this game version: {what}. {error.Message}"); }
+    }
+
+    private void OnStep(in TickInfo tick)
+    {
+        _guard.Step();
+        if (!_dataChecked && Capabilities.Is("kiln.saves") && Saves.WorldDataReady)
+        {
+            _dataChecked = true;
+            _ = SavedData.CheckVersion(_context.Log);
+        }
+    }
+
+    private void OnEntityJoin(EntityJoinLevelEvent e)
+    {
+        if (e.TemplateName == ReliquaryBlock.Template) _guard.SearchSoon();
+    }
+
+    private void OnBuild(BuildEvent e)
+    {
+        if (e.Outcome != BuildOutcome.DeniedByObject || !_guard.IsProtected(e.Target)) return;
+        KilnFeatures.Tell(e.Player, _guard.IsBox(e.Target)
+            ? "The Ancient Reliquary still holds items. Empty it before you pick it up."
+            : AltarMessage);
+    }
+
+    private void OnAltarAction(AltarActionEvent e)
+    {
+        if (e.Action != AltarAction.Abandon || !_guard.IsProtected(e.Altar)) return;
+        e.Canceled = true;
+        KilnFeatures.Tell(e.Player, AltarMessage);
+    }
+
+    /// <summary>The game's chest upgrade would swap our box for a normal chest.</summary>
+    private void OnContainerAction(ContainerActionEvent e)
+    {
+        if (e.Action != ContainerActionKind.Upgrade || !_guard.IsBox(e.Container)) return;
+        e.Canceled = true;
+        KilnFeatures.Tell(e.Player, "The Ancient Reliquary cannot be upgraded.");
+    }
+}

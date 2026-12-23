@@ -2,7 +2,7 @@
 
 An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** milestone 1 built, waiting for the owner's test. Do not start milestone 2 until they say so.
+**Status:** milestone 2 built, waiting for the owner's test. Do not start milestone 3 until they say so.
 
 ## Read first
 
@@ -45,6 +45,8 @@ Items must never be lost or duplicated.
 - Saved data carries a version number. Call `Saves.Backup` before changing the format.
 - Never change the mod id, block names or item names after release. Saved items point to them.
 - Raised stack sizes are cut back to normal, deleting the rest, if the mod is removed.
+- `OnLoad` only defines the box. Anything a game patch could break starts later, in `ReliquaryServer`, and may fail alone.
+- The game keeps nothing outside a base: guard the last Flame Altar around a filled box too.
 - If our mod does not load, a placed box **and its contents** drop out of the world. Treat any load failure as an emergency. See `docs/findings.md`.
 
 Consider for every change that touches items: two players at once, a disconnect mid-transfer, a server crash, a full inventory, removing a drive in use, destroying the box.
@@ -110,10 +112,14 @@ Copy to a local server (checked). Remove any `ancient-reliquary*.kiln` from its 
 dotnet build AncientReliquary -t:KilnDeploy -p:KilnServer="<server folder>"
 ```
 
-Run tests inside the running server (from docs):
+Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
 
 ```bash
-kiln test ancient-reliquary --server "<server folder>"
+dotnet build AncientReliquary.ServerTests -t:KilnDeploy -p:KilnServer="<server folder>"
+```
+
+```bash
+echo "test ancient-reliquary-servertests Before" > "<server folder>/kiln/control/t.cmd"
 ```
 
 Follow the server log (from docs):
@@ -130,6 +136,6 @@ kiln catalog build
 
 **Run:** follow `docs/testing-linux.md`.
 
-The Kiln version appears in `AncientReliquary.csproj`, `AncientReliquary.Tests.csproj` and `nuget.config`. Change all three together.
+The Kiln version appears in the three `.csproj` files and `nuget.config`. Change all four together.
 
 `Kiln.*` packages must come only from Kiln's feed. Keep the package source mapping in `nuget.config`.

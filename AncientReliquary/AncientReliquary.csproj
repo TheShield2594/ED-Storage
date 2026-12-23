@@ -3,13 +3,15 @@
     <!-- Never change KilnModId once real items are stored: saved boxes and items point to it. -->
     <KilnModId>ancient-reliquary</KilnModId>
     <KilnModName>Ancient Reliquary</KilnModName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Description>A relic chest of the Ancients that keeps a whole base's goods in one place.</Description>
     <Nullable>enable</Nullable>
 
     <!-- Runs on the server and in every player's game. Players without the mod cannot join. -->
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>
-    <KilnServices>Client</KilnServices>
+    <KilnServices>Client;Blocks;Items;Spawn;Gameplay;Saves;Chat;World;Build</KilnServices>
+    <!-- Nothing here needs Kiln's build-time bake (that is for quests, skills and effects). -->
+    <KilnBake>false</KilnBake>
   </PropertyGroup>
 </Project>

@@ -9,7 +9,7 @@ Researched 2026-12-23. Updated the same day with milestone 1 results.
 - **Docs**: Kiln's documentation or source says so.
 - **Unknown**: nobody has shown it, so it needs a test in the game.
 
-**Tested on a real server** (milestone 1): the mod loads, the world saves, and both survive a restart. No game client has been used yet, so anything a player sees or does is still untested.
+**Tested on a real server** (milestones 1 and 2): see "Checked here" at the end. I have not used a game client, so anything a player sees or does is untested until the owner reports it.
 
 ## Short answer
 
@@ -72,7 +72,8 @@ The Nexus pages (281, 355, 421, 438) refused automated reading. Anything only st
 - The 120 limit is in Kiln's source: `managed/services/Kiln.Blocks/World/FurnitureCompiler.cs:19`.
 - A placed box survives a restart **only inside a Flame Altar base**. Outside one, the game keeps nothing.
 - Every player needs Kiln. Once we ship our own model or icons, every player needs our mod too.
-- **Unknown:** the box starts from an existing game chest and may keep that chest's upgrade feature. The upgrade might swap our box for a normal chest. We should block it (`ContainerActionEvent` can cancel an upgrade) and test that.
+- The box starts from an existing game chest and may keep that chest's upgrade feature, which might swap our box for a normal chest. We cancel it with `ContainerActionEvent`. **Not tested:** it needs a player.
+- **Loading must not fail.** A `[Subscribe]` method for an event that Kiln has switched off makes the whole mod fail to load, and then the boxes vanish. So `OnLoad` only defines the box, and everything else starts later and may fail alone (`ReliquaryServer.Try`).
 
 ### Moving items safely
 
@@ -95,7 +96,11 @@ The game does not check distance or permission on transfers, so our server code 
 
 - **Removing a placed object destroys what it holds** (Kiln's build docs). `Gameplay.ProtectObject` can refuse the pickup, and we use that whenever the box is not empty.
 - The protection must be put back after every restart, because the box gets a new entity id.
-- **Unknown:** what the unmodded game does when a player dismantles a full chest, and whether removing the Flame Altar or letting the base expire gets past our protection.
+- **Removing the last Flame Altar destroys the box at the next restart.** (Tested) It stays in the world until then, and all 120 stacks go with it. So while a box holds items, the only altar around it cannot be picked up or abandoned.
+- If two altars cover the box, either may go. The one left is then protected.
+- Other mods and admin tools can still remove a box or an altar. The protection only stops players.
+- **Known gap:** two players could use an empty box in the same game step (1/60 s), one storing an item and one picking the box up.
+- **Unknown:** whether a base that expires by itself gets past our protection.
 
 ### Drives
 
@@ -135,7 +140,8 @@ Kiln turns a glTF model from Blender into a game model on each player's PC with 
 |---|---|
 | Stored items | The box's own slots, in the game's world save |
 | Drives | The box's own slots, same save |
-| Format version, box id, settings | Kiln's `WorldData` or `EntityData`, saved in step with the world |
+| Format version, settings | Kiln's `WorldData`, saved in step with the world |
+| Box id | Nowhere. A placed box never moves, so its position is its id |
 
 Keeping items out of our own data means a bug in our format cannot erase them. `Saves.Backup(name)` makes the backup before any format change.
 
@@ -168,14 +174,14 @@ Ancient constructs live in Cinder's Cradle, around level 45 and up. The communit
 
 ## If the mod is removed or breaks
 
-| What happens | Result (Docs) |
+| What happens | Result (first row tested, the others from the docs) |
 |---|---|
 | Our mod is missing or fails to load, Kiln still runs | Loose items become "[Missing: ...]" placeholders and wait. **The placed box and its contents are left out of the world, and the next save makes that permanent.** Kiln first copies the world to `kiln/backups/new-build/<time>-missing-mods/` |
 | Stacks were raised and the mod is gone | Oversized stacks are cut to normal size when touched |
 | Kiln itself is gone | Nothing protects the box or its contents, and no copy is made |
 | Game update that Kiln does not support yet | Kiln may stay idle, which is the same as the row above |
 
-**To recover:** stop the server, put the mod back first, then restore the backup.
+**To recover (tested, all 120 stacks came back):** stop the server, put the mod back, restore the copy, start. Steps in `docs/testing-linux.md`. Kiln keeps only its newest 3 copies, so do it soon. Anything done in the world since then is lost.
 
 **What we will do about it:**
 
@@ -183,7 +189,6 @@ Ancient constructs live in Cinder's Cradle, around level 45 and up. The communit
 2. A fixed update routine: back up, wait until Kiln supports the new game build, test on a throwaway world, then update the real server.
 3. Turn off automatic game updates on the G-Portal server if the panel allows it. **Unknown**, please check.
 
-This gets tested on purpose in milestone 2, before anything valuable goes in a box.
 
 ## G-Portal
 
@@ -200,13 +205,11 @@ Each has a small test. Early ones come first because they could change the desig
 
 | # | Question | Test | When |
 |---|---|---|---|
-| 1 | Do items in a 120-slot box survive a restart? | Fill with 120 different stacks, restart, compare | M2 |
-| 2 | Can the backup really bring back a box after the mod went missing? | Remove the mod, start, save, restore | M2 |
-| 3 | What happens on dismantle, altar removal and base expiry? | Try each with a full box, protection on and off | M2 |
+| 3 | Is a player refused when picking up a full box or its altar? What does base expiry do? | Try each with a full box | M2, needs a player |
 | 4 | Does the game's chest upgrade swap or shrink our box? | Try the upgrade | M2 |
 | 5 | Is a 120-slot chest usable on the game's own screen, with sorting? | Open, scroll, sort, use a controller | M2 |
-| 6 | Does gear keep level, perks, gem and durability? | Move one marked item in and out, restart | M2 |
-| 7 | How wide is the crash gap? | Move an item, kill the server at once, compare | M2, M7 |
+| 6 | Does gear keep its perks, gem and durability? Level, rarity and gem slot do | Move one marked item in and out, restart | M2, needs a player |
+| 7 | How wide is the crash gap between box and backpack? | Move an item, kill the server at once, compare | M2, M7, needs a player |
 | 8 | Do protected drive slots block quick deposit and base crafting? | Protect slots, try both | M4 |
 | 9 | Which drop tables do Ancient constructs use? | `kiln catalog build`, then search | M5 |
 | 10 | Does a custom placed model show up for a player? | Place a plain test cube | Early M6 |
@@ -229,4 +232,13 @@ On a real Enshrouded dedicated server under Wine 11, in a throwaway world:
 - Kiln reports that players need the mod to join: "vanilla clients are refused".
 - After a stop, the world was saved and closed, but the process kept retrying Steam and never exited. The server did the same **with Kiln switched off**, so the mod is not the cause. That test machine cannot reach Steam's network. Expect a normal stop on your PC, and tell me if it hangs.
 
-A dedicated server can therefore run the server half of milestone 2's tests before the owner sees it.
+**Milestone 2**, same server, using `AncientReliquary.ServerTests` and no player:
+
+- A placed box has 120 slots and belongs to its base's crafting stock.
+- 120 stacks, three of them upgraded swords, came back after a restart in the same slots with the same counts, level, rarity and gem slot. The restart cleared the game's "new" marker on the swords, as it does in the game's own chests.
+- A filled box and its only altar are protected at once, and again after a restart. That Kiln then really refuses a player's pickup is documented, but even Kiln's authors list it as not seen.
+- `/reliquary empty` moved nothing without a chest, stopped at 96 stacks when the only small chest was full, and finished with more chests. Totals matched every time.
+- Killing the server while that command ran brought back the last save, with nothing lost or doubled. Box and chests are in the same file. A backpack is not.
+- Starting without the mod and saving removed the box for good. Restoring Kiln's copy brought it back with every stack.
+
+Not tested: the backup before a format change. There is only one format so far.

@@ -1,6 +1,6 @@
 # Plan: milestones 1 and 2
 
-**Milestone 1 is built and waiting for the owner's test. Milestone 2 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
+**Milestone 2 is built and waiting for the owner's test. Milestone 3 has not started.** Work stops after each milestone until the owner has tested it in the game and approved it.
 
 ## Decided by the owner (2026-12-23)
 
@@ -45,28 +45,28 @@ If risk 1 or 2 cannot be controlled, we stop and rethink before milestone 3.
 **Build:**
 
 1. The box, using the Enormous Magic Chest's look as the placeholder, 120 slots, crafting stations allowed to use it, and a cheap test recipe.
-2. No pickup while it holds anything. No chest upgrade.
+2. No pickup while it holds anything, for the box and for the only Flame Altar around it. No chest upgrade.
 3. A data version number, and a backup before any format change.
 4. The admin "empty the box" command.
 
 It opens the game's normal chest screen. Our own screen comes in milestone 3.
 
-**How you test it, on a throwaway world:**
+**How you test it:** follow [testing-linux.md](testing-linux.md). "Server" means it already passed on a real server without a player.
 
 | Test | Pass |
 |---|---|
 | Place the box in a base and open it | It opens and shows more than 72 slots |
-| Put in 120 stacks, restart the server | All 120 are there with the same counts |
+| Put in 120 stacks, restart the server | All 120 are there with the same counts. **Server: passed** |
 | Store a leveled, damaged, gemmed weapon, restart, take it out | Level, perks, gem and durability unchanged |
 | Try to pick up the full box | Refused, with a clear message |
-| Remove the Flame Altar with a full box | Written down, whatever happens |
+| Remove the Flame Altar with a full box | Refused. **Server: without our protection the box is lost at the next restart** |
 | Craft at a station with materials only in the box | It works, and the box loses exactly those materials |
 | Try the chest upgrade | Refused, or proven harmless |
 | Two players grab the same stack | One gets it, nobody gets a copy |
 | Take items with a full backpack | What does not fit stays in the box |
 | Kill the server right after a move | Written down: kept, lost or copied |
-| Remove the mod, start, save, then restore the backup | The box and its items are back |
-| Run "empty the box" | Everything lands in normal chests, box is empty |
+| Remove the mod, start, save, then restore the backup | The box and its items are back. **Server: passed** |
+| Run `/reliquary empty` | Everything lands in normal chests, box is empty. **Server: passed** |
 
 **Done when:** the restart, gear, pickup and restore tests pass, and we have agreed what to do about anything written down.
 
