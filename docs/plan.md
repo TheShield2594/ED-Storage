@@ -1,6 +1,6 @@
-# Plan: milestones 1 to 5
+# Plan: milestones 1 to 6
 
-**Milestones 2 to 5 are built. The owner tests them all together (their decision, 2026-12-23). Milestone 6 has not started.** After this, work stops again after each milestone until the owner has tested it in the game and approved it.
+**Milestones 2 to 6 are built. No player has tested them yet. The looks of milestone 6 wait for the owner's approval. Milestone 7 has not started.** After this, work stops again after each milestone until the owner has tested it in the game and approved it.
 
 ## Decided by the owner (2026-12-23)
 
@@ -21,7 +21,7 @@
 | 4 | A crash between the world save and the character save loses or copies the last item moved | Measure it and document what is left | M2, then M7 |
 | 5 | Kiln is early access and changes often | Pin one version. Keep Kiln calls in a few files. Test before upgrading | Always |
 | 6 | Raised stacks are cut, everywhere, the first time the world starts without the mod | A server setting for materials only, off until the owner decides. "Empty the box" splits them, `/reliquary bigstacks` lists the rest | M3 |
-| 7 | Our own placed model may not show for players | Try a plain test cube before paying for any art | Start of M6 |
+| 7 | Our own placed model may not show for players | We made the art ourselves, so nothing was paid. If it fails, the game's chest should show instead, says Kiln | M6, needs a player |
 
 If risk 1 or 2 cannot be controlled, we stop and rethink before milestone 3.
 
@@ -126,3 +126,21 @@ The owner left the design to Claude. Chosen, and easy to change in `KeepingCores
 - The box itself still has its cheap recipe, 5 Wood Logs.
 
 **How you test it:** the milestone 5 table in [testing-linux.md](testing-linux.md).
+
+## Milestone 6: models, icons and window
+
+![Models](looks/models.jpg)
+
+Blender renders, not the game: the box closed and open, the Kindled, Radiant and Silent Core, a Gatherer's Shard.
+
+- All of it is made by a script, `art/build_models.py`, in Blender. No AI images and no Higgsfield credits.
+- The box keeps the size, collision, sounds and moving front of the Enormous Magic Chest. Only its look changes. The front swings out from the bottom, as on the game's chests.
+- The Silent Core is a dark core without a ring. The shard is a broken piece of its shell. Neither had a concept, so the owner sees them here first.
+- In the window, the sockets look like the round sockets on the box, and gear shows its rarity color.
+- The box still costs 5 Wood Logs. Its real recipe comes with milestone 7.
+
+![Window](looks/window-preview.jpg)
+
+Kiln's preview tool, which cannot show item icons or the game's font and art.
+
+**How you test it:** the milestone 6 table in [testing-linux.md](testing-linux.md).

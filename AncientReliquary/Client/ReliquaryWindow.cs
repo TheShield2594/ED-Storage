@@ -18,6 +18,8 @@ public sealed class ReliquaryWindow
     private readonly Action<uint> _refresh;
     private readonly Func<uint, Wish, Entry?, long, int, uint> _move;
     private readonly Func<uint, int> _roomOf;
+    private readonly byte[]? _socketPng;
+    private UiImage? _socket;
     private readonly UiKit _kit = new();
     private readonly UiScreen _screen;
 
@@ -33,8 +35,10 @@ public sealed class ReliquaryWindow
 
     /// <param name="move">Box, wish, entry, amount, socket. Gives the request's number, or 0 if it was not sent.</param>
     /// <param name="roomOf">How many stacks an item makes room for as a core; 0 for anything else.</param>
-    public ReliquaryWindow(Action<uint> refresh, Func<uint, Wish, Entry?, long, int, uint> move, Func<uint, int> roomOf)
+    /// <param name="socketPng">The picture of an empty socket. Without it the sockets are plain slots.</param>
+    public ReliquaryWindow(Action<uint> refresh, Func<uint, Wish, Entry?, long, int, uint> move, Func<uint, int> roomOf, byte[]? socketPng = null)
     {
+        _socketPng = socketPng;
         _roomOf = roomOf;
         _refresh = refresh;
         _move = move;
@@ -147,8 +151,7 @@ public sealed class ReliquaryWindow
             uint core = view.Cores[i];
             float x = row.X + i * (side + k.U(12));
             var (clicked, item) = k.Hit("##socket" + i, x, y, x + side, y + side, disabled: Waiting);
-            k.ItemSlot(x, y, x + side, y + side, core == 0 ? null : Ui.ItemImage(new ItemId(core)), false, item,
-                corner: core == 0 ? null : _roomOf(core).ToString());
+            Socket(ui, k, x, y, side, core, item);
             bool swap = core != 0 && held != null && held.Item != core;
             if (item.Hovered || (item.Focused && k.NavVisible))
             {
@@ -164,6 +167,44 @@ public sealed class ReliquaryWindow
         }
     }
 
+    /// <summary>One round socket, as on the front of the box, with its core in it.</summary>
+    private void Socket(UiDraw ui, UiKit k, float x, float y, float side, uint core, in UiItem item)
+    {
+        UiImage? picture = core == 0 ? null : Ui.ItemImage(new ItemId(core));
+        string? room = core == 0 ? null : _roomOf(core).ToString();
+        _socket ??= _socketPng == null ? null : Ui.LoadImage(_socketPng);
+        if (_socket == null)
+        {
+            k.ItemSlot(x, y, x + side, y + side, picture, false, item, corner: room);
+            return;
+        }
+        k.At(x, y);
+        ui.Image(_socket, side, side);
+        if (picture != null)
+        {
+            float inset = side * 0.17f, size = side - 2 * inset;
+            k.At(x + inset, y + inset);
+            ui.ImageTrimmed(picture, size, size);
+        }
+        if (item.Hovered || (item.Focused && k.NavVisible))
+            ui.DrawRect(UiLayer.Window, x, y, x + side, y + side, k.TokenColor(UiToken.Gold), side / 2, thickness: 2);
+        if (room == null) return;
+        float w = k.U(28), h = k.U(22), px = x + side - w * 0.8f, py = y + side - h;
+        ui.DrawRect(UiLayer.Window, px, py, px + w, py + h, k.TokenColor(UiToken.PanelDark), k.U(4));
+        k.Text(px + k.U(4), py + k.U(1), room, GameTextStyle.UiSecondary, 18);
+    }
+
+    /// <summary>The colours the game tints the slots of gear with. Kiln has no name for them; they match its own pages.</summary>
+    private static Color? Tint(Entry entry) => !entry.IsGear ? null : (ItemRarity)entry.Rarity switch
+    {
+        ItemRarity.Common => new Color(0xa1, 0xae, 0x96),
+        ItemRarity.Uncommon => new Color(0x3c, 0x9b, 0x5a),
+        ItemRarity.Rare => new Color(0x78, 0xa1, 0xdb),
+        ItemRarity.Epic => new Color(0x9c, 0x84, 0xd9),
+        ItemRarity.Legendary => new Color(0xf6, 0xa0, 0x2c),
+        _ => null,
+    };
+
     private void Grid(UiDraw ui, UiKit k, UiRect list, string id, IReadOnlyList<Entry> entries, bool fromBox)
     {
         float room = list.Width - k.U(18); // the scrollbar
@@ -175,7 +216,7 @@ public sealed class ReliquaryWindow
             var (clicked, item) = k.Hit($"##{id}{entry.Item}.{entry.Gear}", x, y, x + side, y + side);
             bool chosen = _fromBox == fromBox && _chosen is { } c && c.Item == entry.Item && c.Gear == entry.Gear;
             string? corner = entry.IsGear ? $"Lv {entry.Level}" : UiKit.CountText(entry.Count);
-            k.ItemSlot(x, y, x + side, y + side, Ui.ItemImage(new ItemId(entry.Item)), chosen, item, corner: corner);
+            k.ItemSlot(x, y, x + side, y + side, Ui.ItemImage(new ItemId(entry.Item)), chosen, item, Tint(entry), corner);
             if (item.Hovered || (item.Focused && k.NavVisible)) k.Tip(x, y + side, NameOf(entry), list.X + list.Width);
             if (!clicked) continue;
             if (chosen) Move(_amount); // a second click moves what the stepper says

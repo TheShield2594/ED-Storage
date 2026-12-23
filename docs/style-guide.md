@@ -42,7 +42,7 @@ It should sit between the bronze-bound Enormous Magic Chest and the Ancient Work
 ### Size
 
 - Fit the footprint of the Enormous Magic Chest, so it is still furniture.
-- **Needs your screenshots:** exact dimensions. Icons have no scale. Measure the game's chest in Blender before modelling.
+- Measured from the game's collision for that chest: about 1.05 wide, 1.00 high, 0.98 m deep.
 
 ### Materials
 
@@ -117,10 +117,24 @@ The owner approved these on the condition that they match the style of the game.
 
 An earlier set was rejected: cracked boulders with bronze straps. Ancient objects are smooth and precisely made.
 
+## Final models (milestone 6)
+
+**Waiting for the owner's approval.** [Renders](looks/models.jpg).
+
+| Thing | Look | Triangles, near to far |
+|---|---|---|
+| Ancient Reliquary | Bronze frame, stone panels, round front, five empty sockets under it | 3,566 / 1,595 / 540 |
+| Kindled Keeping Core | One ring, amber light | 2,064 / 824 |
+| Radiant Keeping Core | Two crossed rings, double circles, amber light | 2,544 / 1,016 |
+| Silent Core | No ring, no light | 1,584 / 632 |
+| Gatherer's Shard | Broken piece of shell with gold circles | 352 |
+
+The sockets on the box always look empty. Showing the real cores there is not planned for v1.
+
 ## Icons
 
 - One object, three-quarter view, transparent background, soft light from above. *W-Magic, W-Blocks*
-- 512 × 512 PNG for our source files. *B-Tex*
+- 256 × 256 PNG, made by `art/build_models.py`.
 - Must still read at about 78 pixels, the slot size on screen. *S-UI*
 
 ## The screen
@@ -155,7 +169,7 @@ Measured from S-UI: slots are about 78 px wide and repeat every 80 px. The panel
 - Use the game's own font through Kiln (Harmonique Display). Do not bundle a font file. *K-UI*
 - Title 46, body 24, list names 25, captions 16. Buttons 49 high, other controls 47. *K-UI*
 - Spacing steps: 4, 8, 12, 16, 24, 32. *K-UI*
-- Use Kiln's named color tokens, never color codes in our code.
+- Use Kiln's named color tokens, never color codes in our code. One exception: the rarity colors of gear, which have no token.
 
 ### Behavior
 

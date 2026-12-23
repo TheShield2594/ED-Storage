@@ -8,7 +8,7 @@ namespace AncientReliquary;
 /// <param name="Needs">The recipe, at the workbench.</param>
 /// <param name="FoundBy">The piece that opens the recipe when somebody first carries it.</param>
 /// <param name="Knowledge">What the world then knows. NEVER change it. It must also be in quests/recipes.json.</param>
-public sealed record CoreKind(string Name, string Title, string Description, int Room, Rarity Rarity, string PlaceholderLook, Dictionary<ItemRef, int> Needs, string FoundBy, string Knowledge)
+public sealed record CoreKind(string Name, string Title, string Description, int Room, Rarity Rarity, VisualBlock Look, Dictionary<ItemRef, int> Needs, string FoundBy, string Knowledge)
 {
     public string KnowledgeName => "ancient-reliquary:" + Knowledge;
 }
@@ -24,11 +24,11 @@ public static class KeepingCores
     [
         new("keeping-core-1", "Kindled Keeping Core",
             "Taken from a gatherer and woken by the Flame. It remembers where things belong.\nSet in an Ancient Reliquary, it keeps 12 stacks.",
-            12, Rarity.Uncommon, "Material_T1_Fog_Core01_ShroudCore", new() { [Shard] = 3, ["Material_T1_Metal_Scraps"] = 5, ["Build_TerrainMaterial_T1_Stone"] = 10 },
+            12, Rarity.Uncommon, Looks.Item(Looks.Core1, "core1"), new() { [Shard] = 3, ["Material_T1_Metal_Scraps"] = 5, ["Build_TerrainMaterial_T1_Stone"] = 10 },
             Shard, "kindled_core_known"),
         new("keeping-core-2", "Radiant Keeping Core",
             "Two rings hold a brighter light. It forgets nothing it was given.\nSet in an Ancient Reliquary, it keeps 23 stacks.",
-            23, Rarity.Epic, "Material_T7_Archaic_Core", new() { [SilentCore] = 1, [Shard] = 3, ["Material_T1_Metal_Sheets"] = 5 },
+            23, Rarity.Epic, Looks.Item(Looks.Core2, "core2"), new() { [SilentCore] = 1, [Shard] = 3, ["Material_T1_Metal_Sheets"] = 5 },
             SilentCore, "radiant_core_known"),
     ];
 
@@ -43,7 +43,7 @@ public static class KeepingCores
             Kind = ItemKind.Material,
             Stack = 100,
             Rarity = Rarity.Uncommon,
-            Visual = new VisualBlock { Like = "Material_T7_Archaic_Shards" },
+            Visual = Looks.Item(Looks.Shard, "shard"),
         });
         Blocks.Define(SilentCore, new ItemBlock
         {
@@ -52,7 +52,7 @@ public static class KeepingCores
             Kind = ItemKind.Material,
             Stack = 20,
             Rarity = Rarity.Rare,
-            Visual = new VisualBlock { Like = "Material_T7_Archaic_Core" },
+            Visual = Looks.Item(Looks.SilentCore, "silent"),
         });
         foreach (CoreKind kind in Kinds)
         {
@@ -63,7 +63,7 @@ public static class KeepingCores
                 Kind = ItemKind.Material,
                 Stack = 1, // one per socket
                 Rarity = kind.Rarity,
-                Visual = new VisualBlock { Like = kind.PlaceholderLook },
+                Visual = kind.Look,
                 Recipe = new RecipeBlock { Station = StationKind.Workbench.Workshop, Needs = kind.Needs, Unlock = "knowledge:" + kind.Knowledge },
             });
         }

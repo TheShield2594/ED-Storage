@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "mod": "ancient-reliquary",
+  "tool": "modelcook",
+  "out": "cooked",
+  "game": {
+    "side": "client"
+  },
+  "inputs": {
+    "chest_skeleton": {
+      "guid": "195f47d4-3442-42a5-a4d1-038d350c465a",
+      "type": "keen::ModelHierarchyResource",
+      "comment": "The skeleton all chests of the game share: j2 is the hinge of the front panel."
+    }
+  },
+  "steps": [
+    {
+      "op": "model",
+      "gltf": "src/box.glb",
+      "lods": [
+        "src/box_lod1.glb",
+        "src/box_lod2.glb"
+      ],
+      "pixelSizes": [
+        0,
+        0.02,
+        0.05
+      ],
+      "guid": "4dd10ef7-c285-4b7c-be5b-0ae2310568c7",
+      "mode": "new",
+      "name": "ancient_reliquary_box",
+      "stem": "box",
+      "material": "box",
+      "skeleton": "@chest_skeleton"
+    },
+    {
+      "op": "model",
+      "gltf": "src/core1.glb",
+      "lods": [
+        "src/core1_lod1.glb"
+      ],
+      "pixelSizes": [
+        0,
+        0.02
+      ],
+      "guid": "32f8a195-7e41-478b-b573-ed391c02c36e",
+      "mode": "new",
+      "name": "ancient_reliquary_core1",
+      "stem": "core1",
+      "material": "core1"
+    },
+    {
+      "op": "model",
+      "gltf": "src/core2.glb",
+      "lods": [
+        "src/core2_lod1.glb"
+      ],
+      "pixelSizes": [
+        0,
+        0.02
+      ],
+      "guid": "ce8c2f48-82c8-414a-8704-8e0251062b25",
+      "mode": "new",
+      "name": "ancient_reliquary_core2",
+      "stem": "core2",
+      "material": "core2"
+    },
+    {
+      "op": "model",
+      "gltf": "src/silent.glb",
+      "lods": [
+        "src/silent_lod1.glb"
+      ],
+      "pixelSizes": [
+        0,
+        0.02
+      ],
+      "guid": "c9015d5b-0bc6-49a0-ae32-b9ba5ab7d0d5",
+      "mode": "new",
+      "name": "ancient_reliquary_silent",
+      "stem": "silent",
+      "material": "silent"
+    },
+    {
+      "op": "model",
+      "gltf": "src/shard.glb",
+      "lods": [],
+      "pixelSizes": [
+        0
+      ],
+      "guid": "749fe08c-d040-44c6-a99f-63aaf1b5a852",
+      "mode": "new",
+      "name": "ancient_reliquary_shard",
+      "stem": "shard",
+      "material": "shard"
+    }
+  ]
+}

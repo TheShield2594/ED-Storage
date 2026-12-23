@@ -3,4 +3,5 @@ obj/
 dist/
 TestResults/
 # Made on each PC from the installed game. Never commit or ship.
-assets/cooked/
+art/blend/
+AncientReliquary/assets/cooked/

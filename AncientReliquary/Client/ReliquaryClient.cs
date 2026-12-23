@@ -15,14 +15,16 @@ public sealed class ReliquaryClient
     private uint _number;
     private uint _ourBox; // the box the server last confirmed
 
-    public ReliquaryClient(NetChannel channel, Logger log)
+    /// <param name="socketPng">The picture of an empty socket, or null.</param>
+    public ReliquaryClient(NetChannel channel, Logger log, byte[]? socketPng)
     {
         _channel = channel;
         _window = new ReliquaryWindow(
             refresh: box => _channel.SendToServer(new LookRequest(box, Open: false)),
             move: (box, kind, entry, count, socket) =>
                 _channel.SendToServer(new MoveRequest(++_number, box, kind, entry?.Item ?? 0, entry?.Gear ?? 0, count, socket)) ? _number : 0,
-            roomOf: KeepingCores.RoomOf);
+            roomOf: KeepingCores.RoomOf,
+            socketPng);
 
         try
         {

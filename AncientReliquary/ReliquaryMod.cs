@@ -39,7 +39,7 @@ public sealed class ReliquaryMod : Mod
         _channel = ReliquaryChannel.Open(
             onLook: (m, from) => _server?.OnLook(m, from), onMove: (m, from) => _server?.OnMove(m, from),
             onView: view => _client?.OnView(view), onAnswer: answer => _client?.OnAnswer(answer));
-        if (Ui.Available) _client = new ReliquaryClient(_channel, Log);
+        if (Ui.Available) _client = new ReliquaryClient(_channel, Log, Context.Files.Exists("icons/socket.png") ? Context.Files.ReadAllBytes("icons/socket.png") : null);
     }
 
     /// <summary>A world starts: on a dedicated server, or in the game of a player who hosts.</summary>

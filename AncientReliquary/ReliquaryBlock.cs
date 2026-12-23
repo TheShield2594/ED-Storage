@@ -19,10 +19,16 @@ public static class ReliquaryBlock
         CraftingStock = true, // stations craft from it, like from a magic chest
         AreaDeposit = false,
 
-        // Placeholder look until milestone 6: the game's Enormous Magic Chest.
-        Visual = new VisualBlock { Like = "Prop_Storage_72_T6_Magic" },
+        // Everything but the look is the game's Enormous Magic Chest: size, collision, sounds, and the front that swings open.
+        Visual = new VisualBlock { Like = "Prop_Storage_72_T6_Magic", Model = Looks.Box, Icon = "icons/box.png" },
+        // The see-through picture while placing it. Kiln sets only the still one, and the chest's own would show through.
+        Tweak =
+        {
+            { new Field<Guid>("items", "equipment.cursorSkinnedModel"), Guid.Parse(Looks.Box) },
+            { new Field<Guid>("items", "equipment.cursorModel"), Guid.Empty },
+        },
 
-        // Cheap on purpose, for testing. The real recipe comes in milestone 5.
+        // Cheap on purpose, for testing. The real recipe comes before the release, in milestone 7.
         Recipe = new RecipeBlock
         {
             Station = StationKind.Workbench.Workshop,

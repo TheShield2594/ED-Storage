@@ -57,10 +57,10 @@ Your join passwords are in `~/reliquary-test/server/enshrouded_server.json`. Use
 
 ## 3. Install the mod
 
-Use `ancient-reliquary-0.5.0.kiln`, or build it with the package command in `CLAUDE.md`.
+Use `ancient-reliquary-0.6.0.kiln`, or build it with the package command in `CLAUDE.md`.
 
 - **Server:** copy it to `~/reliquary-test/server/kiln/mods/`. Delete any older `ancient-reliquary` file there.
-- **Your game:** add the same file in the Kiln Launcher.
+- **Your game:** add the same file in the Kiln Launcher. Then start the game from the launcher: it first builds our models from your own game files. That needs a moment, once per version.
 
 ## 4. Does it load?
 
@@ -78,8 +78,8 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.5.0 loaded on the dedicated server.` and `the world is running.` |
-| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.5.0 loaded on the game client.` |
+| Server log | `Ancient Reliquary 0.6.0 loaded on the dedicated server.` and `the world is running.` |
+| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.6.0 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |
 
@@ -93,7 +93,7 @@ Stop it with:
 
 **Since 0.4.0 the box holds nothing without a core.** As admin, type `/reliquary give radiant 5` in chat and set all five first, as in part 7.
 
-Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft the **Ancient Reliquary** there from 5 Wood Logs. Place it inside the base. It looks like the Enormous Magic Chest for now.
+Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft the **Ancient Reliquary** there from 5 Wood Logs. Place it inside the base.
 
 | # | Do this | Pass |
 |---|---|---|
@@ -140,7 +140,7 @@ With a friend: both open the box and withdraw the same item at once. Together yo
 
 ## 7. Milestone 4 test
 
-Start with a new, empty box. As admin, type `/reliquary give kindled 2` and `/reliquary give radiant` in chat. They look like a Shroud Core and an Archaic Core for now.
+Start with a new, empty box. As admin, type `/reliquary give kindled 2` and `/reliquary give radiant` in chat.
 
 | # | Do this | Pass |
 |---|---|---|
@@ -173,6 +173,27 @@ Use a world where nobody has held a shard, and do not type `/reliquary give shar
 | 7 | If your character is strong enough: kill Ancient constructs | Some leave a shard, a few a Silent Core |
 
 No time for a dungeon? Do tests 1 and 3 with `/reliquary give shard 3`. If the recipes never open, `/reliquary recipes` opens both. Tell me if you needed it.
+
+## 9. Milestone 6 test
+
+Nobody has seen our models in the game yet. If you only have time for one thing, do test 1.
+
+| # | Do this | Pass |
+|---|---|---|
+| 1 | Place the box | It looks like the [pictures](looks/models.jpg), not like a magic chest |
+| 2 | Look at the see-through preview before placing it | Same shape, and it stands on the floor |
+| 3 | Open and close it | The front swings out at the bottom and back again |
+| 4 | Walk around it, touch it, stand on it | You are stopped where the box is, no gap and no invisible wall |
+| 5 | Walk 50 m away and back | It gets simpler far away without a visible jump or hole |
+| 6 | Look at it at noon, at night and by firelight, next to an Enormous Magic Chest | It fits in. The light is small, not glaring |
+| 7 | Type `/reliquary give` with `kindled`, `radiant`, `silent` and `shard` | Four different icons, easy to tell apart |
+| 8 | Drop each one on the ground | You see our small models |
+| 9 | Open the box's window | Five bronze rings at the bottom right. A set core sits inside its ring. Gear has colored slots |
+| 10 | A box you placed with 0.5.0 | It has the new look and all its items |
+
+**If the box still looks like a magic chest,** or is invisible, your items are safe: only the look failed. Send me the game's `kiln.log` and a screenshot.
+
+Screenshots of tests 1, 6 and 9 help me most.
 
 ### Optional: bigger stacks
 

@@ -218,7 +218,7 @@ Each has a small test. Early ones come first because they could change the desig
 | 7 | How wide is the crash gap between box and backpack? | Move an item, kill the server at once, compare | M2, M7, needs a player |
 | 8 | Are the sockets really refused on the game's own chest screen? Does crafting from the box still work? The docs say yes to both | Milestone 4 table, tests 7 to 10 | M4, needs a player |
 | 9 | Can players see and pick up the pieces a creature leaves? Does a recipe opened for the world show up in their Workbench? | Milestone 5 table | M5, needs a player |
-| 10 | Does a custom placed model show up for a player? | Place a plain test cube | Early M6 |
+| 10 | Does our box show up for a player, with its materials and moving front? Do the icons and small models? | Milestone 6 table | M6, needs a player |
 | 11 | Does G-Portal run the current Kiln version? | Throwaway G-Portal world | M7 |
 
 ## Checked here
@@ -279,5 +279,14 @@ Not tested here: the socket row in a real game, and whether the game's own chest
 - Both recipes start closed, open for the world with `/reliquary recipes`, and stay open after a restart. Whether a player's menu follows is untested.
 - No creature in the game's files is called "Gazer".
 - Kiln has fake players for tests ("lab bots"), but leaves them out of its releases. Building them needs Microsoft's Windows SDK.
+
+**Milestone 6**, no player and no game screen:
+
+- Kiln's converter accepted all five models with the settings a player's launcher uses, the box on the chests' own skeleton. Server and players get the same file list.
+- On the server, the box and items name our models. Collision, animation and saved identity are still those of the game's chest.
+- A box filled with 120 stacks by 0.5.0 opened in 0.6.0 with everything in it, and was protected again.
+- All the game's storage chests share one skeleton. Its moving part is the front, which hangs from its top edge and swings out 16 degrees. There is no lid.
+- A dedicated server never draws models, so it skips converting them.
+- Kiln's docs say its materials have not been seen in the game yet, and that a model that cannot be built falls back to the look it started from. Neither is tested by us.
 
 Not tested: the backup before a format change. There is only one format so far.

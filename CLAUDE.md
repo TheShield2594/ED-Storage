@@ -2,7 +2,7 @@
 
 An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** milestones 2 to 5 built. The owner now tests all of them together. Do not start milestone 6 until they say so.
+**Status:** milestones 2 to 6 built. None has been tested by a player yet. The looks of milestone 6 need the owner's approval. Do not start milestone 7 until they say so.
 
 ## Read first
 
@@ -80,6 +80,7 @@ Before handing a milestone over, test the server half on a real dedicated server
 
 ## Code layout
 
+- Models, textures and icons come from `art/build_models.py`. Read `art/README.md` before touching them. Their ids are in `Looks.cs`.
 - Rules (grouping, search, capacity) go in plain C# with no Kiln calls, covered by offline tests.
 - The window (`Client/ReliquaryWindow.cs`) holds all of Kiln's experimental window kit. `Storage.cs` and `Sockets.cs` are the only places that move stacks for players.
 - Keep Kiln calls in a few small classes, so a Kiln update breaks as little as possible.
@@ -118,7 +119,7 @@ Copy to a local server (checked). Remove any `ancient-reliquary*.kiln` from its 
 dotnet build AncientReliquary -t:KilnDeploy -p:KilnServer="<server folder>"
 ```
 
-Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`, then `Stock`, then `Core`, restart, run `Reloaded_sockets`. On a fresh world run `Drops`, restart, run `Reloaded_recipes`. They need `"materialStackMultiplier": 4` in the server's `kiln/config/ancient-reliquary.json`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
+Run the server tests (checked). **Throwaway world only: they build a base and place chests.** Deploy the test mod, start the server, run `Before`, restart, run `After`, then `Stock`, then `Look`, then `Core`, restart, run `Reloaded_sockets`. On a fresh world run `Drops`, restart, run `Reloaded_recipes`. They need `"materialStackMultiplier": 4` in the server's `kiln/config/ancient-reliquary.json`. Results are in `kiln/logs/tests/`. Remove the test mod afterwards and never release it:
 
 ```bash
 dotnet build AncientReliquary.ServerTests -t:KilnDeploy -p:KilnServer="<server folder>"
