@@ -33,4 +33,12 @@ public sealed class LoadTests
         Assert.True(kiln.HasLog("Boxes are NOT protected", mod.Id), kiln.DumpLogs());
         Assert.False(kiln.HasLog("may be filled", mod.Id), kiln.DumpLogs());
     }
+
+    [Fact]
+    public async Task With_no_box_near_the_commands_say_so()
+    {
+        var requests = new ReliquaryRequests(new ReliquaryGuard(null!), null!);
+        Assert.Null(requests.Nearest(default));
+        Assert.Equal("No Ancient Reliquary is close enough.", await requests.AddCore(default));
+    }
 }

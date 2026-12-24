@@ -16,6 +16,8 @@ public static class KilnFeatures
     public static bool MayStore =>
         Ready && Capabilities.Is("kiln.build") && Capabilities.Is("gameplay.altar_actions") && Capabilities.Is("kiln.players");
 
+    public const string StoringIsOff = "Storing is off: this game version cannot protect the reliquary fully. You can still take things out.";
+
     /// <summary>The ones that are off, for the log.</summary>
     public static string Missing => string.Join(", ", new[]
     {

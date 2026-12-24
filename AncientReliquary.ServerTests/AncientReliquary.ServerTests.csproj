@@ -12,6 +12,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- The same code the mod runs, called directly: a server without players has nobody to send requests. -->
-    <Compile Include="../AncientReliquary/Storage.cs;../AncientReliquary/Looks.cs;../AncientReliquary/StackSizes.cs;../AncientReliquary/KilnFeatures.cs;../AncientReliquary/KeepingCores.cs;../AncientReliquary/Sockets.cs;../AncientReliquary/Rules/CreatureDrops.cs;../AncientReliquary/Rules/Stock.cs;../AncientReliquary/Rules/BoxSpace.cs;../AncientReliquary/Rules/BoxRules.cs" />
+    <Compile Include="../AncientReliquary/Storage.cs;../AncientReliquary/Looks.cs;../AncientReliquary/StackSizes.cs;../AncientReliquary/KilnFeatures.cs;../AncientReliquary/KeepingCores.cs;../AncientReliquary/Sockets.cs;../AncientReliquary/ReliquaryGuard.cs;../AncientReliquary/ReliquaryBlock.cs;../AncientReliquary/Rules/CreatureDrops.cs;../AncientReliquary/Rules/Stock.cs;../AncientReliquary/Rules/BoxSpace.cs;../AncientReliquary/Rules/BoxRules.cs" />
   </ItemGroup>
 </Project>

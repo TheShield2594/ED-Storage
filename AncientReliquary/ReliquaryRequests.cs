@@ -15,11 +15,6 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
         public EntityId Box;
     }
 
-    /// <summary>Why <see cref="MayOpenChests"/> said no.</summary>
-    private static string NotAllowed => Capabilities.Is("kiln.players") ? "Your role on this server may not open chests."
-        : "This window is off: Kiln cannot read your role on this game version. Take things out on the chest's own screen.";
-    private const string StoringIsOff = "Storing is off: this game version cannot protect the reliquary fully. You can still take things out.";
-
     private readonly Dictionary<NetPeer, Line> _lines = [];
 
     public void Forget(NetPeer peer) => _lines.Remove(peer);
@@ -27,7 +22,7 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
     public void OnLook(LookRequest request, NetContext from)
     {
         EntityId box = new(request.Box);
-        if (request.Open && InReach(from.Player, box) && !MayOpenChests(from.Player)) KilnFeatures.Tell(from.Player, NotAllowed);
+        if (request.Open && InReach(from.Player, box) && WhyNot(from.Player) is { } reason) KilnFeatures.Tell(from.Player, reason);
         from.Reply(See(from.Player, box, request.Open));
     }
 
@@ -38,7 +33,7 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
         return box.IsNone ? null : See(player, box, open: true);
     }
 
-    private EntityId NearestBox(EntityId player) => guard.Boxes.Where(b => MayUse(player, b)).MinBy(b => Distance(player, b));
+    private EntityId NearestBox(EntityId player) => guard.Boxes.Where(b => MayUse(player, b)).OrderBy(b => Distance(player, b)).FirstOrDefault();
 
     /// <summary>For /reliquary addcore, a way without the window: the best core in the backpack goes into the first free socket
     /// of the nearest box.</summary>
@@ -46,10 +41,18 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
     {
         EntityId box = NearestBox(player);
         if (box.IsNone || Storage.SpaceOf(box) is not { } space) return "No Ancient Reliquary is close enough.";
-        if (!KilnFeatures.MayStore) return StoringIsOff;
+        if (!KilnFeatures.MayStore) return KilnFeatures.StoringIsOff;
         if (Sockets.FirstFree(space) is not { } socket) return "Every socket is taken.";
         Stack? core = Storage.Read(Side.Backpack(player)).Where(s => KeepingCores.RoomOf(s.Item) > 0).MaxBy(s => KeepingCores.RoomOf(s.Item));
-        return core == null ? "There is no Keeping Core in your backpack." : await Sockets.Set(player, box, socket, core.Item, seen: 0);
+        return core == null ? "There is no Keeping Core in your backpack." : await SetCore(player, box, socket, core.Item, seen: 0);
+    }
+
+    /// <summary>The box is protected before the core moves: an empty one could be picked up in the same moment.</summary>
+    private async Task<string> SetCore(EntityId player, EntityId box, int socket, uint core, uint seen)
+    {
+        guard.ExpectItems(box);
+        try { return await Sockets.Set(player, box, socket, core, seen); }
+        finally { guard.StopExpecting(box); }
     }
 
     public void OnMove(MoveRequest request, NetContext from) => _ = Handle(request, from);
@@ -64,9 +67,9 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
         string text;
         if (line.Busy) text = "Still moving. Wait a moment.";
         else if (!InReach(player, box)) text = "You are too far from the reliquary.";
-        else if (!MayOpenChests(player)) text = NotAllowed;
+        else if (WhyNot(player) is { } reason) text = reason;
         else if (!RequestRules.IsSensible(request.Kind, request.Item, request.Count, request.Socket)) text = "Nothing moved.";
-        else if (RequestRules.Fills(request.Kind) && !KilnFeatures.MayStore) text = StoringIsOff;
+        else if (RequestRules.Fills(request.Kind) && !KilnFeatures.MayStore) text = KilnFeatures.StoringIsOff;
         else if (!Items.CheckedMovesAvailable) text = "Kiln cannot move items safely on this game version. Nothing moved.";
         else if (IsInTheWay(box, IsAboutCores(request))) text = "Someone else is moving things here. Try again in a moment.";
         else
@@ -89,10 +92,10 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
     /// <summary>Cores never change while others move items in the same box, or the room could be gone under a deposit.</summary>
     private bool IsInTheWay(EntityId box, bool cores) => _lines.Values.Any(l => l.Busy && l.Box == box && (cores || l.Cores));
 
-    private static async Task<string> Move(MoveRequest request, EntityId player, EntityId box, Func<bool> mayGoOn)
+    private async Task<string> Move(MoveRequest request, EntityId player, EntityId box, Func<bool> mayGoOn)
     {
         if (request.Kind == Wish.TakeCore) return await Sockets.Take(player, box, request.Socket, request.Seen);
-        if (request.Kind == Wish.SetCore) return await Sockets.Set(player, box, request.Socket, request.Item, request.Seen);
+        if (request.Kind == Wish.SetCore) return await SetCore(player, box, request.Socket, request.Item, request.Seen);
 
         Side backpack = Side.Backpack(player), boxes = Side.Boxes(box);
         bool taking = request.Kind == Wish.Withdraw;
@@ -124,17 +127,20 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
             Stock.Combine(Storage.Read(Side.Boxes(box))), Stock.Combine(Storage.Read(Side.Backpack(player))));
     }
 
-    private bool MayUse(EntityId player, EntityId box) => InReach(player, box) && MayOpenChests(player);
+    private bool MayUse(EntityId player, EntityId box) => InReach(player, box) && WhyNot(player) == null;
 
     private bool InReach(EntityId player, EntityId box) =>
         !player.IsNone && RequestRules.InReach(guard.IsBox(box), Distance(player, box));
 
-    /// <summary>The right "canAccessInventories" of the player's group in enshrouded_server.json. The game asks for it at every
+    /// <summary>Null when this player may open chests, else why not: the right "canAccessInventories" of the player's group in enshrouded_server.json. The game asks for it at every
     /// chest, but not for our window. If we cannot tell, no: the chest's own screen, where the game
     /// asks itself, and /reliquary empty still get everything out.</summary>
-    private static bool MayOpenChests(EntityId player) =>
-        Capabilities.Is("kiln.players") && Players.Find(player) is { InGame: true, PermissionsKnown: true } who
-        && who.Can(PlayerPermissions.AccessInventories);
+    private static string? WhyNot(EntityId player)
+    {
+        if (!Capabilities.Is("kiln.players") || Players.Find(player) is not { InGame: true, PermissionsKnown: true } who)
+            return "Kiln cannot read your role on this server, so this window is off. Take things out on the chest's own screen.";
+        return who.Can(PlayerPermissions.AccessInventories) ? null : "Your role on this server may not open chests.";
+    }
 
     private static double? Distance(EntityId player, EntityId box) =>
         World.Position(player) is { } a && World.Position(box) is { } b ? a.DistanceTo(b) : null;

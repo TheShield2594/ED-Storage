@@ -99,7 +99,7 @@ The game does not check distance or permission on transfers, so our server code 
 - **Removing the last Flame Altar destroys the box at the next restart.** (Tested) It stays in the world until then, and all 120 stacks go with it. So while a box holds items, the only altar around it cannot be picked up or abandoned.
 - If two altars cover the box, either may go. The one left is then protected.
 - Other mods and admin tools can still remove a box or an altar. The protection only stops players.
-- **Known gap:** two players could use an empty box in the same game step (1/60 s), one storing an item and one picking the box up.
+- **Closed gap:** two players could use an empty box in the same game step (1/60 s), one setting the first core and one picking the box up. The box is now protected before the core moves. Tested on a server up to the protection itself; the race needs two players.
 - **Unknown:** whether a base that expires by itself gets past our protection.
 
 ### Drives

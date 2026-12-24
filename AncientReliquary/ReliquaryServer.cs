@@ -73,14 +73,18 @@ public sealed class ReliquaryServer : IDisposable
             : AltarMessage);
     }
 
-    /// <summary>The guard refused a move on the game's own chest screen. Say why, but not for every click.</summary>
+    /// <summary>Moves on the game's own chest screen. The guard locks slots, but a stack that lies in an open slot could still
+    /// be topped up while storing is off, so that is refused here. Says why, but not for every click.</summary>
     private void OnTransfer(ContainerTransferEvent e)
     {
-        if (e.DeniedByObject == 0 || !(_guard.IsBox(e.From) || _guard.IsBox(e.To))) return;
+        if (!_guard.IsBox(e.From) && !_guard.IsBox(e.To)) return;
+        bool storingOff = !KilnFeatures.MayStore && !_guard.IsBox(e.From);
+        if (storingOff) e.Canceled = true;
+        else if (e.DeniedByObject == 0) return;
         long now = Environment.TickCount64;
         if (now - _toldAt.GetValueOrDefault(e.Player, -TellAgainMs) < TellAgainMs) return;
         _toldAt[e.Player] = now;
-        KilnFeatures.Tell(e.Player, "Use the reliquary's own window to store items and change its cores. Beside the chest: Open, or type /reliquary open.");
+        KilnFeatures.Tell(e.Player, storingOff ? KilnFeatures.StoringIsOff : "Use the reliquary's own window to store items and change its cores. Beside the chest: Open, or type /reliquary open.");
     }
 
     private void OnAltarAction(AltarActionEvent e)

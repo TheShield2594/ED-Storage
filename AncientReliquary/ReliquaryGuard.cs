@@ -12,6 +12,7 @@ public sealed class ReliquaryGuard(Logger log)
 {
     private readonly Dictionary<EntityId, ObjectProtectionHandle> _protected = [];
     private List<EntityId> _boxes = [];
+    private readonly List<EntityId> _expecting = [];
     private const int StepsToWait = 600; // some features start a few steps after the world
     private int _steps;
     private bool _reported;
@@ -22,6 +23,15 @@ public sealed class ReliquaryGuard(Logger log)
 
     /// <summary>Is this one of our boxes, or the altar that keeps a filled one safe?</summary>
     public bool IsProtected(EntityId entity) => _protected.ContainsKey(entity);
+
+    /// <summary>Protects a box that is still empty, now, because something is about to go in. Call <see cref="StopExpecting"/> after.</summary>
+    public void ExpectItems(EntityId box)
+    {
+        _expecting.Add(box);
+        Step();
+    }
+
+    public void StopExpecting(EntityId box) => _expecting.Remove(box);
 
     /// <summary>Runs before every game step, so an item put in during one step protects the box in the next.</summary>
     public void Step()
@@ -35,7 +45,7 @@ public sealed class ReliquaryGuard(Logger log)
         {
             BoxSpace? space = Look(box);
             // If in doubt, yes: a box we cannot read stays protected.
-            bool mayHoldItems = space is null || space.Used > 0 || space.Cores.Any(c => c != 0);
+            bool mayHoldItems = space is null || _expecting.Contains(box) || space.Used > 0 || space.Cores.Any(c => c != 0);
             wanted[box] = new ProtectedObject
             {
                 Entity = box,

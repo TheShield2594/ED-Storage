@@ -48,7 +48,10 @@ Players have reported Kiln working on G-Portal. We have not tried it, and neithe
 | `Ancient Reliquary 0.7.1 loaded on the dedicated server.` | The mod runs |
 | `Ancient Reliquary: ready. Boxes are protected and may be filled.` | Ready to join. It comes a little after the others |
 
-**All three must be there, and no line with `EMERGENCY`, `Off on this game version` or `NOT`** from Ancient Reliquary. If there is one, put nothing into a box and send me the log.
+**All three must be there, and no line with `EMERGENCY`, `Off on this game version` or `NOT`** from Ancient Reliquary. What to do if there is one:
+
+- **`EMERGENCY`: stop the server at once.** Boxes, cores or big stacks are already missing from the running world, and every save makes that final. Follow [If the box vanished](#if-the-box-vanished), and send me the log. This holds for every start, also after an update.
+- **`Off on this game version` or `NOT`:** nothing is lost. Put nothing into a box and send me the log.
 
 If there is no `kiln.log` at all, ask G-Portal's support to set `WINEDLLOVERRIDES` to `dinput8=n,b`.
 
@@ -71,7 +74,7 @@ Only when part A worked, and all tests with a friend passed.
 3. If you raised stack sizes: `/reliquary bigstacks` must find nothing, in chests and backpacks too. Split what it lists by hand and look again. It only sees players who are online and chests that are loaded, see "Taking the mod out" below. If Kiln does not work on the new version, big stacks are cut and the rest is gone.
 4. Stop the server and make a backup.
 5. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
-6. Read `kiln.log` as in part A. The box may be filled again only when all three lines are there and none of the bad ones.
+6. Read `kiln.log` as in part A. The box may be filled again only when all three lines are there and none of the bad ones. At `EMERGENCY`, stop the server at once, as described there.
 
 Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
 
@@ -87,4 +90,4 @@ Everyone near it whose role may open chests: `canAccessInventories` of their gro
 
 ### If the box vanished
 
-Stop the server **at once** and do not start it again. Put the mod back, move both folders aside and put in their place the ones from your newest backup, then start. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.
+Stop the server **at once** and do not start it again. Put the mod back, move both folders aside and put in their place the ones from your newest backup, then start. If the log said `EMERGENCY` with the mod in place, starting again does not help: put the backup back, but leave the server off until there is a version of Kiln or the mod that works. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.

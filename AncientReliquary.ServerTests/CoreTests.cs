@@ -44,6 +44,15 @@ public sealed partial class ServerTestsMod
         Assert.False(IsProtected(box), "an empty box may be picked up");
         Assert.Equal(BoxRules.MaxSlots, LockedSlots(box).Count);
 
+        // Before the first core moves in, the empty box is protected at once, not a step later.
+        var guard = new ReliquaryGuard(t.Log);
+        guard.ExpectItems(box);
+        Assert.True(IsProtected(box), "protected before the core moves");
+        guard.StopExpecting(box);
+        guard.Step();
+        Assert.False(IsProtected(box), "and free again when nothing came");
+        guard.Clear();
+
         await Give(bag, Wood.Id, 15, null, GiveOptions.NoMerge);
         Assert.Equal(new Moved(0, true), await Storage.Move(Side.Backpack(bag), Side.Boxes(box), Plain(Wood), 15, () => true));
 
