@@ -76,8 +76,8 @@ Only when part A worked, and all tests with a friend passed.
 1. Turn off automatic updates in the panel, if G-Portal offers that. **I do not know whether it does.**
 2. Only if you ever raised stack sizes: check for big stacks, because if Kiln does not work on the new version they are cut and the rest is gone. `/reliquary bigstacks` sees only players who are online and chests that are loaded, so:
    - Have every player who ever held a big stack join. From now on nobody moves items, except to split what the command lists.
-   - Go to each base with chests, type `/reliquary bigstacks` there and split what it lists in chests and backpacks. What it lists in a reliquary is split when you empty that one.
-   - Type it once more with everyone still online. Then the others leave at once, without touching their items. Anyone who did move something is checked again first.
+   - Go to each base with chests, type `/reliquary bigstacks` there and split what it lists in chests and backpacks. Repeat until it lists nothing more in either: half of a big stack can still be too big. What it lists in a reliquary is split when you empty that one.
+   - Type it once more with everyone still online. **Nobody leaves while it still lists a backpack.** Once it lists none, the others leave at once, without touching their items. Anyone who did move something is checked again first.
    - If you could not check every player and every chest, do not update yet.
 3. **Have everyone else leave, and stay away until the update is done.** Anybody still playing could put things back into a box you have just emptied, and lose them.
 4. Before updating: as admin, type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. Everything moves into the normal chests of that box's base. If you ever raised stack sizes, go to each base with chests once more: `/reliquary bigstacks` must find nothing at all there.
