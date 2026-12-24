@@ -2,7 +2,7 @@
 
 An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** all milestones built, version 0.7.0. The owner approved the looks from renders. **No player has tested anything yet.** Next: the owner's tests, alone and with a friend, then G-Portal. Fix what they report. Add no features until they ask.
+**Status:** all milestones built, version 0.7.1. The owner approved the looks from renders. **No player has tested anything yet.** Next: the owner's tests, alone and with a friend, then G-Portal. Fix what they report. Add no features until they ask.
 
 ## Read first
 

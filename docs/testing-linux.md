@@ -60,7 +60,7 @@ Open `~/reliquary-test/server/enshrouded_server.json`:
 
 ## 3. Install the mod
 
-Use `ancient-reliquary-0.7.0.kiln`, or build it with the package command in `CLAUDE.md`.
+Use `ancient-reliquary-0.7.1.kiln`, or build it with the package command in `CLAUDE.md`.
 
 - **Server:** copy it to `~/reliquary-test/server/kiln/mods/`. Delete any older `ancient-reliquary` file there.
 - **Your game:** add the same file in the Kiln Launcher. Then start the game from the launcher: it first builds our models from your own game files. That needs a moment, once per version.
@@ -81,8 +81,8 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.7.0 loaded on the dedicated server.` and `the world is running.` |
-| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.7.0 loaded on the game client.` |
+| Server log | `Ancient Reliquary 0.7.1 loaded on the dedicated server.` and `the world is running.` |
+| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.7.1 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |
 
@@ -93,6 +93,12 @@ Stop it with:
 ```
 
 ## 5. Milestone 2 test
+
+Start the server again:
+
+```bash
+./kilnctl start reliquary-test
+```
 
 **Since 0.4.0 the box holds nothing without a core.** As admin, type `/reliquary give radiant 5` in chat and set all five first, as in part 7.
 
@@ -117,7 +123,7 @@ If a friend can join: both grab the same stack at the same moment. One of you ge
 Optional, to measure what a crash can cost: take a stack from the box, then at once run this and start the server again. Tell me where the stack is: box, backpack, both or neither.
 
 ```bash
-pkill -9 -f enshrouded_server.exe
+pkill -9 -f 'reliquary-test.server.enshrouded_server.exe'
 ```
 
 If anything fails, send me both `kiln.log` files.
@@ -219,7 +225,7 @@ Both of you need Kiln and the mod. Your friend can join your PC over your home n
 **The crash test,** to learn what a server crash can cost: note what is in the box and in your backpack. Take out one stack and at once run:
 
 ```bash
-pkill -9 -f enshrouded_server.exe
+pkill -9 -f 'reliquary-test.server.enshrouded_server.exe'
 ```
 
 Start the server, join, and tell me where the stack is: box, backpack, both or neither. Do it three times. The game saves boxes and backpacks separately, so "both" or "neither" is possible, as with the game's own chests. I want to know how often.
@@ -230,24 +236,32 @@ When all of this passes, go on with [install.md](install.md).
 
 **Throwaway world only.** Set `"materialStackMultiplier": 4` in `~/reliquary-test/server/kiln/config/ancient-reliquary.json` and restart the server. Materials then stack 4 times higher everywhere.
 
-If that world ever starts without the mod, or with a lower number, the game deletes everything above the normal size in every chest. `/reliquary bigstacks` lists such stacks.
+If that world ever starts without the mod, or with a lower number, the game deletes everything above the normal size in every chest. `/reliquary bigstacks` lists such stacks, but only in loaded chests and on players who are online.
 
 ## If the box ever vanishes
 
-This happens when the server ran without the mod. Kiln copied the world first.
+This happens when the server ran without the mod. Stop the server first. Then it depends on what ran:
 
-1. Stop the server.
-2. Put the mod back in `kiln/mods/`.
-3. Go to the server folder and find the newest copy:
+- **Kiln ran, but our mod was missing or failed:** Kiln copied the world just before. Go on below.
+- **Kiln did not run either** (no new lines in `kiln/logs/kiln.log`): there is no copy of that moment. A folder found below would be older than you think. Use your own backup.
+
+1. Put the mod back in `kiln/mods/`.
+2. Go to the server folder and find the newest copy. **Its name is the time it was made: check that it fits.**
 
 ```bash
 ls -d kiln/backups/new-build/*-missing-mods
 ```
 
-4. Put it back, with that folder's name in place of `<copy>`:
+3. Move the damaged world aside:
 
 ```bash
-cp -a <copy>/savegame/. savegame/ && cp -a <copy>/kiln-worlds/. kiln/data/worlds/
+mv savegame savegame-damaged && mv kiln/data/worlds kiln/data/worlds-damaged
 ```
 
-5. Start the server.
+4. Put the copy in its place, with that folder's name instead of `<copy>`:
+
+```bash
+cp -a <copy>/savegame savegame && cp -a <copy>/kiln-worlds kiln/data/worlds
+```
+
+5. Start the server. When everything is back, you can delete the two `-damaged` folders.

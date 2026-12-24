@@ -25,10 +25,10 @@ public static class EmptyBox
             int slots = Items.Read(chest)?.Slots.Count ?? 0;
             for (int slot = 0; slot < slots; slot++)
             {
-                if (!Items.Read(chest)!.Slots[slot].IsEmpty) continue;
+                if (Items.Read(chest)?.Slots[slot] is not { IsEmpty: true }) continue; // filled, or the chest is gone
                 while (true) // fill this one slot up to the game's normal size, in steps the game can split
                 {
-                    InventorySlot spot = Items.Read(chest)!.Slots[slot];
+                    if (Items.Read(chest)?.Slots[slot] is not { } spot) break;
                     if (Items.Read(box)?.Slots.FirstOrDefault(s => !s.IsEmpty && (spot.IsEmpty || s.Item == spot.Item)) is not { } stack) break;
                     int room = StackSizes.Normal(stack.Item) - spot.Count;
                     if (room <= 0) break;

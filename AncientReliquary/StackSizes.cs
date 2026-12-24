@@ -47,9 +47,16 @@ public static class StackSizes
 
     /// <summary>One line for every container and player that holds a stack above the normal size. Only what is loaded now:
     /// players who are offline are not counted.</summary>
-    public static List<string> Oversized() => !KilnFeatures.Ready ? [] :
-        [.. Items.FindInventories(InventoryKinds.Containers | InventoryKinds.Players)
-            .Select(owner => (owner, stacks: Items.Read(owner)?.Slots.Count(s => !s.IsEmpty && !s.IsGear && s.Count > Normal(s.Item)) ?? 0))
-            .Where(x => x.stacks > 0)
-            .Select(x => $"{x.stacks} big stack(s) at {World.Position(x.owner)}")];
+    public static List<string> Oversized()
+    {
+        List<string> found = [];
+        if (!KilnFeatures.Ready) return found;
+        foreach (EntityId owner in Items.FindInventories(InventoryKinds.Containers | InventoryKinds.Players))
+        {
+            int? stacks = Items.Read(owner)?.Slots.Count(s => !s.IsEmpty && !s.IsGear && s.Count > Normal(s.Item));
+            if (stacks == null) found.Add($"could not look into the inventory at {World.Position(owner)}, try again");
+            else if (stacks > 0) found.Add($"{stacks} big stack(s) at {World.Position(owner)}");
+        }
+        return found;
+    }
 }

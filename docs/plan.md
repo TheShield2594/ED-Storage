@@ -149,7 +149,7 @@ Kiln's preview tool, which cannot show item icons or the game's font and art.
 ## Milestone 7: ready for friends
 
 - The box costs 20 Stone, 10 Wood Logs and 10 Metal Scraps at the Workbench, known from the start. It needs no shard: one Hollow Halls gives three, exactly enough for the first core.
-- One file to install, `ancient-reliquary-0.7.0.kiln`, the same for the server and every player. Kiln refuses players without it.
+- One file to install, `ancient-reliquary-0.7.1.kiln`, the same for the server and every player. Kiln refuses players without it.
 - Install steps for G-Portal and friends: [install.md](install.md).
 
 **How you test it:** the milestone 7 table in [testing-linux.md](testing-linux.md), with one friend.

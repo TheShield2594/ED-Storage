@@ -59,8 +59,9 @@ public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool>
     [Command("reliquary bigstacks", Description = "Lists stacks that would be cut if the mod were removed", Permission = CommandPermission.Admin)]
     private string BigStacks()
     {
+        if (!KilnFeatures.Ready) throw new CommandException($"Off on this game version, nothing was checked: {KilnFeatures.Missing}");
         List<string> found = StackSizes.Oversized();
-        return found.Count == 0 ? "No loaded container or online player holds a stack above the normal size." : string.Join("\n", found);
+        return found.Count == 0 ? "No loaded container or online player holds a stack above the normal size. Players who are offline were not checked." : string.Join("\n", found);
     }
 
     [Command("reliquary empty", Description = "Moves everything from a box into the normal chests of its base", Permission = CommandPermission.Admin)]

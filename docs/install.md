@@ -7,7 +7,7 @@ Everyone needs the same two versions:
 | What | Version |
 |---|---|
 | Kiln | 0.2.0-dev.33.28 |
-| Ancient Reliquary | 0.7.0, the file `ancient-reliquary-0.7.0.kiln` |
+| Ancient Reliquary | 0.7.1, the file `ancient-reliquary-0.7.1.kiln` |
 
 Decline Kiln updates in the launcher until you update the server too.
 
@@ -15,7 +15,7 @@ Decline Kiln updates in the launcher until you update the server too.
 
 1. Install the Kiln Launcher: [Windows](https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/windows/kiln-launcher_0.2.0-dev.33.28_x64-setup.exe) or [Linux](https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/linux/kiln-launcher_0.2.0-dev.33.28_amd64.AppImage).
 2. Open it. It finds the game by itself. Choose **Install** for Kiln.
-3. Drag `ancient-reliquary-0.7.0.kiln` onto the launcher's window. It says "Added and switched on".
+3. Drag `ancient-reliquary-0.7.1.kiln` onto the launcher's window. It says "Added and switched on".
 4. Press **Play** in the launcher, every time. The first start takes longer, because it builds the box's look from your own game.
 5. Join the server as usual.
 
@@ -39,13 +39,13 @@ Players have reported Kiln working on G-Portal. We have not tried it, and neithe
 4. Set `"enableTextChat": true` there as well. Without it nobody can type commands or see the mod's messages.
 5. Download Kiln's [server pack](https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/runtime/kiln-server-0.2.0-dev.33.28.zip) (137 MB) and unzip it on your PC. It has no `.exe` files, which G-Portal blocks.
 6. Upload `dinput8.dll` and the whole `kiln` folder into the folder with the game server's files, where `enshrouded_server.json` is.
-7. Upload `ancient-reliquary-0.7.0.kiln` into `kiln/mods/`.
+7. Upload `ancient-reliquary-0.7.1.kiln` into `kiln/mods/`.
 8. Start the server, wait two minutes, then open `kiln/logs/kiln.log` over FTP. Look for these lines:
 
 | Line | Means |
 |---|---|
 | `build ...: verified` | Kiln knows this version of the game |
-| `Ancient Reliquary 0.7.0 loaded on the dedicated server.` | The mod runs |
+| `Ancient Reliquary 0.7.1 loaded on the dedicated server.` | The mod runs |
 | `Ancient Reliquary: the world is running.` | Ready to join |
 
 If there is no `kiln.log` at all, ask G-Portal's support to set `WINEDLLOVERRIDES` to `dinput8=n,b`.
@@ -65,7 +65,7 @@ Only when part A worked, and all tests with a friend passed.
 ### Every time there is a game update
 
 1. Turn off automatic updates in the panel, if G-Portal offers that. **I do not know whether it does.**
-2. Before updating: as admin, type `/reliquary empty` beside the box. Everything moves into normal chests. Then stop the server and make a backup.
+2. Before updating: as admin, type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. Everything moves into the normal chests of that box's base. Type `/reliquary list` again: every box must show 0 stacks and 0 cores. Then stop the server and make a backup.
 3. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
 4. Read `kiln.log`. The box may be filled again when all three lines are there.
 
@@ -73,10 +73,10 @@ Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
 
 ### Taking the mod out for good
 
-1. `/reliquary empty`, then pick up the box and check that nothing is left with `/reliquary list`.
-2. If you ever raised stack sizes: `/reliquary bigstacks` must list nothing.
+1. Empty every box as above and pick it up. `/reliquary list` must then say that none is placed.
+2. If you ever raised stack sizes: `/reliquary bigstacks` must find nothing. **It only sees players who are online and chests that are loaded.** So have every player who ever held a big stack join while you run it, and visit each base with chests and run it there too. Whoever is not checked can lose items.
 3. Stop the server, make a backup, then delete the mod's file from `kiln/mods/`. Cores and shards that are left turn into "missing" items.
 
 ### If the box vanished
 
-Stop the server **at once** and do not start it again. Put the mod back, replace both folders with your newest backup, then start. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.
+Stop the server **at once** and do not start it again. Put the mod back, move both folders aside and put in their place the ones from your newest backup, then start. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.
