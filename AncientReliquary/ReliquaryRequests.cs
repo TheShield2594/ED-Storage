@@ -15,7 +15,9 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
         public EntityId Box;
     }
 
-    private const string NotAllowed = "Your role on this server may not open chests.";
+    /// <summary>Why <see cref="MayOpenChests"/> said no.</summary>
+    private static string NotAllowed => Capabilities.Is("kiln.players") ? "Your role on this server may not open chests."
+        : "This window is off: Kiln cannot read your role on this game version. Take things out on the chest's own screen.";
     private const string StoringIsOff = "Storing is off: this game version cannot protect the reliquary fully. You can still take things out.";
 
     private readonly Dictionary<NetPeer, Line> _lines = [];
@@ -128,7 +130,8 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
         !player.IsNone && RequestRules.InReach(guard.IsBox(box), Distance(player, box));
 
     /// <summary>The right "canAccessInventories" of the player's group in enshrouded_server.json. The game asks for it at every
-    /// chest, but not for our window. If we cannot tell, no: /reliquary empty still gets everything out.</summary>
+    /// chest, but not for our window. If we cannot tell, no: the chest's own screen, where the game
+    /// asks itself, and /reliquary empty still get everything out.</summary>
     private static bool MayOpenChests(EntityId player) =>
         Capabilities.Is("kiln.players") && Players.Find(player) is { InGame: true, PermissionsKnown: true } who
         && who.Can(PlayerPermissions.AccessInventories);
