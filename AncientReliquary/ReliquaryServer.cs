@@ -30,7 +30,7 @@ public sealed class ReliquaryServer : IDisposable
         Try("the message about a full box", () => [Events.On<BuildEvent>(OnBuild)]);
         Try("the message about sockets", () => [Events.On<ContainerTransferEvent>(OnTransfer, receiveCanceled: true)]);
         Try("blocking the chest upgrade", () => [Events.On<ContainerActionEvent>(OnContainerAction)]);
-        Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
+        _guard.KeepsBases = Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
         Try("drops from Ancient creatures", () => [Events.On<EntityDeathEvent>(_finds.OnDeath)]);
         Try("the /reliquary commands", () => Commands.RegisterAll(new ReliquaryCommands(_guard,
             player => _requests.Nearest(player) is { } view && channel()?.SendTo(player, view) == true, _requests.AddCore, _finds, context.Log)));
@@ -48,10 +48,18 @@ public sealed class ReliquaryServer : IDisposable
         _guard.Clear();
     }
 
-    private void Try(string what, Func<IEnumerable<IDisposable>> register)
+    private bool Try(string what, Func<IEnumerable<IDisposable>> register)
     {
-        try { _registered.AddRange(register()); }
-        catch (KilnUnavailableException error) { _context.Log.Error($"Off on this game version: {what}. {error.Message}"); }
+        try
+        {
+            _registered.AddRange(register());
+            return true;
+        }
+        catch (KilnUnavailableException error)
+        {
+            _context.Log.Error($"Off on this game version: {what}. {error.Message}");
+            return false;
+        }
     }
 
     private void OnStep(in TickInfo tick)
@@ -78,7 +86,7 @@ public sealed class ReliquaryServer : IDisposable
     private void OnTransfer(ContainerTransferEvent e)
     {
         if (!_guard.IsBox(e.From) && !_guard.IsBox(e.To)) return;
-        string? whyNot = _guard.IsBox(e.From) ? null : ReliquaryGuard.WhyNotFill(e.To);
+        string? whyNot = _guard.IsBox(e.From) ? null : _guard.WhyNotFill(e.To);
         if (whyNot != null) e.Canceled = true;
         else if (e.DeniedByObject == 0) return;
         long now = Environment.TickCount64;

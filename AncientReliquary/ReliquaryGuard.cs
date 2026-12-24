@@ -24,9 +24,12 @@ public sealed class ReliquaryGuard(Logger log)
     /// <summary>Is this one of our boxes, or the altar that keeps a filled one safe?</summary>
     public bool IsProtected(EntityId entity) => _protected.ContainsKey(entity);
 
+    /// <summary>Set when players are stopped from abandoning a base with a filled box. Without that nothing goes into a box.</summary>
+    public bool KeepsBases { get; set; }
+
     /// <summary>Null when things may go into this box, else what to tell the player. Taking out always works.</summary>
-    public static string? WhyNotFill(EntityId box) =>
-        !KilnFeatures.MayStore ? "Storing is off: this game version cannot protect the reliquary fully. You can still take things out."
+    public string? WhyNotFill(EntityId box) =>
+        !(KilnFeatures.MayStore && KeepsBases) ? "Storing is off: this game version cannot protect the reliquary fully. You can still take things out."
         : AltarsAround(box).Count == 0 ? "No Flame Altar covers this reliquary, so it would vanish with the next restart. Place one before you store anything."
         : null;
 
@@ -42,8 +45,12 @@ public sealed class ReliquaryGuard(Logger log)
     /// <summary>Runs before every game step, so an item put in during one step protects the box in the next.</summary>
     public void Step()
     {
-        if (!_reported) Report();
-        if (!KilnFeatures.Ready) return;
+        if (KilnFeatures.Ready) ProtectBoxes();
+        if (!_reported) Report(); // after protecting: if that fails, nobody is told that boxes are safe
+    }
+
+    private void ProtectBoxes()
+    {
         FindBoxes(); // takes 0.03 ms. The game does not reliably announce new boxes.
 
         Dictionary<EntityId, ProtectedObject> wanted = [];
@@ -71,12 +78,12 @@ public sealed class ReliquaryGuard(Logger log)
     {
         bool defined = KilnFeatures.Ready && Spawn.Lookup(ReliquaryBlock.Template) != null
             && KeepingCores.Kinds.All(kind => !KeepingCores.IdOf(kind).IsNone);
-        if (defined && KilnFeatures.MayStore) log.Info("Ancient Reliquary: ready. Boxes are protected and may be filled.");
+        if (defined && KilnFeatures.MayStore && KeepsBases) log.Info("Ancient Reliquary: ready. Boxes are protected and may be filled.");
         else if (++_steps < StepsToWait) return;
         else if (!KilnFeatures.Ready)
             log.Error($"Boxes are NOT protected. Off on this game version: {KilnFeatures.Missing}. Do not use the Reliquary; update Kiln.");
         else if (!defined) log.Error("EMERGENCY: the reliquary or its cores do not exist on this game version. Stop the server now and restore a backup.");
-        else log.Error($"Boxes are NOT fully protected, so nothing more goes into them. Off on this game version: {KilnFeatures.Missing}. Update Kiln.");
+        else log.Error($"Boxes are NOT fully protected, so nothing more goes into them. Off on this game version: {(KilnFeatures.MayStore ? "blocking a base from being abandoned" : KilnFeatures.Missing)}. Update Kiln.");
         _reported = true;
     }
 

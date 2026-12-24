@@ -51,16 +51,18 @@ public sealed partial class ServerTestsMod
         guard.StopExpecting(box);
         guard.Step();
         Assert.False(IsProtected(box), "and free again when nothing came");
-        guard.Clear();
 
         // The game drops whatever stands outside a base, so nothing may go into a box there.
-        Assert.True(ReliquaryGuard.WhyNotFill(box) == null, "a box in a base may be filled");
+        Assert.True(guard.WhyNotFill(box)?.StartsWith("Storing is off") == true, "nothing goes in while a base could be abandoned");
+        guard.KeepsBases = true;
+        Assert.True(guard.WhyNotFill(box) == null, "a box in a base may be filled");
         PlayerBase home = Build.Bases.First(b => b.Contains(World.Position(box)!.Value));
         var outside = new WorldPosition(home.Center.X + home.Half.X + 10, World.Position(box)!.Value.Y, home.Center.Z);
         EntityId lost = Build.PlaceProp(BoxTemplate, outside, null, 0, InBase);
         await t.Until(() => Items.Read(lost) is { Initialized: true }, TimeSpan.FromSeconds(10), "the box outside");
-        Assert.True(ReliquaryGuard.WhyNotFill(lost)?.StartsWith("No Flame Altar covers") == true, "a box outside may not");
+        Assert.True(guard.WhyNotFill(lost)?.StartsWith("No Flame Altar covers") == true, "a box outside may not");
         Build.RemoveProp(lost, InBase);
+        guard.Clear();
         await t.Ticks(3);
 
         await Give(bag, Wood.Id, 15, null, GiveOptions.NoMerge);

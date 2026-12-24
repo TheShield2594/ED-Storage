@@ -41,7 +41,7 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
     {
         EntityId box = NearestBox(player);
         if (box.IsNone || Storage.SpaceOf(box) is not { } space) return "No Ancient Reliquary is close enough.";
-        if (ReliquaryGuard.WhyNotFill(box) is { } reason) return reason;
+        if (guard.WhyNotFill(box) is { } reason) return reason;
         if (Sockets.FirstFree(space) is not { } socket) return "Every socket is taken.";
         Stack? core = Storage.Read(Side.Backpack(player)).Where(s => KeepingCores.RoomOf(s.Item) > 0).MaxBy(s => KeepingCores.RoomOf(s.Item));
         return core == null ? "There is no Keeping Core in your backpack." : await SetCore(player, box, socket, core.Item, seen: 0);
@@ -72,7 +72,7 @@ public sealed class ReliquaryRequests(ReliquaryGuard guard, Logger log)
         else if (!InReach(player, box)) text = "You are too far from the reliquary.";
         else if (WhyNot(player) is { } reason) text = reason;
         else if (!RequestRules.IsSensible(request.Kind, request.Item, request.Count, request.Socket)) text = "Nothing moved.";
-        else if (RequestRules.Fills(request.Kind) && ReliquaryGuard.WhyNotFill(box) is { } whyNot) text = whyNot;
+        else if (RequestRules.Fills(request.Kind) && guard.WhyNotFill(box) is { } whyNot) text = whyNot;
         else if (!Items.CheckedMovesAvailable) text = "Kiln cannot move items safely on this game version. Nothing moved.";
         else if (IsInTheWay(box, IsAboutCores(request))) text = "Someone else is moving things here. Try again in a moment.";
         else
