@@ -38,7 +38,7 @@ public sealed partial class ServerTestsMod
         var (box, bag, _) = await Setup(t);
         await t.Ticks(3);
         Assert.True(IsProtected(box), "a new box is noticed at once");
-        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 0, Id(Kindled)));
+        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 0, Id(Radiant)));
         Assert.Equal(0, Storage.SpaceOf(box)!.Capacity);
         await t.Ticks(3);
         Assert.False(IsProtected(box), "an empty box may be picked up");
