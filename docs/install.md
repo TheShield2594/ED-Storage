@@ -1,0 +1,80 @@
+# Install on G-Portal and for friends
+
+**Not before the local tests in [testing-linux.md](testing-linux.md) pass.** This mod changes the world: once a box stands in it, the server must always start with Kiln and this mod. If it ever starts without them, the box **and everything in it** is gone from the world, until you restore a backup.
+
+Everyone needs the same two versions:
+
+| What | Version |
+|---|---|
+| Kiln | 0.2.0-dev.33.28 |
+| Ancient Reliquary | 0.7.0, the file `ancient-reliquary-0.7.0.kiln` |
+
+Decline Kiln updates in the launcher until you update the server too.
+
+## For friends
+
+1. Install the Kiln Launcher: [Windows](https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/windows/kiln-launcher_0.2.0-dev.33.28_x64-setup.exe) or [Linux](https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/linux/kiln-launcher_0.2.0-dev.33.28_amd64.AppImage).
+2. Open it. It finds the game by itself. Choose **Install** for Kiln.
+3. Drag `ancient-reliquary-0.7.0.kiln` onto the launcher's window. It says "Added and switched on".
+4. Press **Play** in the launcher, every time. The first start takes longer, because it builds the box's look from your own game.
+5. Join the server as usual.
+
+| You see | Do this |
+|---|---|
+| The server refuses you and names Ancient Reliquary | You have no mod, or another version. Repeat step 3 with the file from the server's owner |
+| The server refuses you and asks for Kiln | You started the game without the launcher |
+| The box looks like a magic chest | Your items are safe. Close the game and press Play in the launcher again |
+
+## For the server's owner: G-Portal
+
+Players have reported Kiln working on G-Portal. We have not tried it, and neither have Kiln's authors. So do part A first, with nothing at stake.
+
+### A. Does it run there?
+
+1. Tell your friends the server is down for a while, and stop it in the G-Portal panel.
+2. Connect with FTP, using the login from the panel. **Download the whole `savegame` folder and `enshrouded_server.json` to your PC.** Keep that copy.
+3. Use a throwaway world: in `enshrouded_server.json`, change `"saveDirectory": "./savegame"` to `"./savegame-test"`. If the panel does not let you, stop here and tell me. Do not go on with the real world.
+4. Set `"enableTextChat": true` there as well. Without it nobody can type commands or see the mod's messages.
+5. Download Kiln's [server pack](https://frostdev.io/kiln/downloads/0.2.0-dev.33.28/runtime/kiln-server-0.2.0-dev.33.28.zip) (137 MB) and unzip it on your PC. It has no `.exe` files, which G-Portal blocks.
+6. Upload `dinput8.dll` and the whole `kiln` folder into the folder with the game server's files, where `enshrouded_server.json` is.
+7. Upload `ancient-reliquary-0.7.0.kiln` into `kiln/mods/`.
+8. Start the server, wait two minutes, then open `kiln/logs/kiln.log` over FTP. Look for these lines:
+
+| Line | Means |
+|---|---|
+| `build ...: verified` | Kiln knows this version of the game |
+| `Ancient Reliquary 0.7.0 loaded on the dedicated server.` | The mod runs |
+| `Ancient Reliquary: the world is running.` | Ready to join |
+
+If there is no `kiln.log` at all, ask G-Portal's support to set `WINEDLLOVERRIDES` to `dinput8=n,b`.
+
+9. Join, place a box, set a core, put something in. Restart the server **from the panel** and check that it is all still there.
+10. Restart once more, and check in the FTP folder that `dinput8.dll` and `kiln` are still there. A host that cleans up its files would cost you the box.
+
+### B. The real world
+
+Only when part A worked, and all tests with a friend passed.
+
+1. Stop the server and download a fresh copy of `savegame`.
+2. Change `"saveDirectory"` back to `"./savegame"`.
+3. In `kiln/config/`, make sure `ancient-reliquary.json` says `"materialStackMultiplier": 1`, or is not there.
+4. Start the server, read the log as above, and tell your friends to use the launcher from now on.
+
+### Every time there is a game update
+
+1. Turn off automatic updates in the panel, if G-Portal offers that. **I do not know whether it does.**
+2. Before updating: as admin, type `/reliquary empty` beside the box. Everything moves into normal chests. Then stop the server and download `savegame`.
+3. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
+4. Read `kiln.log`. The box may be filled again when all three lines are there.
+
+Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
+
+### Taking the mod out for good
+
+1. `/reliquary empty`, then pick up the box and check that nothing is left with `/reliquary list`.
+2. If you ever raised stack sizes: `/reliquary bigstacks` must list nothing.
+3. Stop the server, download `savegame`, then delete the mod's file from `kiln/mods/`. Cores and shards that are left turn into "missing" items.
+
+### If the box vanished
+
+Stop the server **at once** and do not start it again. Put the mod back, delete what is in `savegame` and upload your newest copy, then start. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.

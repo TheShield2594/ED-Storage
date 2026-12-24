@@ -28,11 +28,11 @@ public static class ReliquaryBlock
             { new Field<Guid>("items", "equipment.cursorModel"), Guid.Empty },
         },
 
-        // Cheap on purpose, for testing. The real recipe comes before the release, in milestone 7.
+        // Known from the start and without a shard: the cores are what must be earned.
         Recipe = new RecipeBlock
         {
             Station = StationKind.Workbench.Workshop,
-            Needs = { ["Material_T1_Wood_Logs"] = 5 },
+            Needs = { ["Build_TerrainMaterial_T1_Stone"] = 20, ["Material_T1_Wood_Logs"] = 10, ["Material_T1_Metal_Scraps"] = 10 },
         },
     });
 }

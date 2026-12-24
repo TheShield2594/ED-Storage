@@ -2,13 +2,14 @@
 
 An Enshrouded mod built with Kiln (C#, .NET 10). One craftable box holds a base's items, and drives ("Keeping Cores") earned from ancient creatures give it capacity. The owner maintains this alone, so favor simple, readable code that is easy to fix after a game patch.
 
-**Status:** milestones 2 to 6 built. None has been tested by a player yet. The looks of milestone 6 need the owner's approval. Do not start milestone 7 until they say so.
+**Status:** all milestones built, version 0.7.0. The owner approved the looks from renders. **No player has tested anything yet.** Next: the owner's tests, alone and with a friend, then G-Portal. Fix what they report. Add no features until they ask.
 
 ## Read first
 
 - `docs/findings.md`: what Kiln can do, what is unproven, licenses
 - `docs/plan.md`: the owner's decisions, current milestones and how to test them
-- `docs/testing-linux.md`: running the local test server
+- `docs/testing-linux.md`: running the local test server, and every test the owner does
+- `docs/install.md`: G-Portal and friends. Change the version there with every release
 - `docs/style-guide.md` and `docs/lore.md`: before any model, icon, UI or in-game text
 
 ## How we work

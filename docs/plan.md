@@ -1,6 +1,6 @@
-# Plan: milestones 1 to 6
+# Plan: milestones 1 to 7
 
-**Milestones 2 to 6 are built. No player has tested them yet. The looks of milestone 6 wait for the owner's approval. Milestone 7 has not started.** After this, work stops again after each milestone until the owner has tested it in the game and approved it.
+**Everything for v1 is built. No player has tested any of it yet.** What is left is the owner's: the tests in [testing-linux.md](testing-linux.md), alone and with a friend, then [install.md](install.md).
 
 ## Decided by the owner (2026-12-23)
 
@@ -123,11 +123,13 @@ The owner left the design to Claude. Chosen, and easy to change in `KeepingCores
 - A recipe opens for **everyone in the world**, since the box is shared.
 - The numbers are in `Rules/CreatureDrops.cs` and `KeepingCores.cs`, and may change at any time.
 - Shroud Gazers were left out: I found no creature with that name in the game's files.
-- The box itself still has its cheap recipe, 5 Wood Logs.
+- The box itself got its real recipe in milestone 7.
 
 **How you test it:** the milestone 5 table in [testing-linux.md](testing-linux.md).
 
 ## Milestone 6: models, icons and window
+
+**The owner approved the looks from these renders (2026-12-24).**
 
 ![Models](looks/models.jpg)
 
@@ -135,12 +137,21 @@ Blender renders, not the game: the box closed and open, the Kindled, Radiant and
 
 - All of it is made by a script, `art/build_models.py`, in Blender. No AI images and no Higgsfield credits.
 - The box keeps the size, collision, sounds and moving front of the Enormous Magic Chest. Only its look changes. The front swings out from the bottom, as on the game's chests.
-- The Silent Core is a dark core without a ring. The shard is a broken piece of its shell. Neither had a concept, so the owner sees them here first.
+- The Silent Core is a dark core without a ring. The shard is a broken piece of its shell. Neither had a concept.
 - In the window, the sockets look like the round sockets on the box, and gear shows its rarity color.
-- The box still costs 5 Wood Logs. Its real recipe comes with milestone 7.
 
 ![Window](looks/window-preview.jpg)
 
 Kiln's preview tool, which cannot show item icons or the game's font and art.
 
 **How you test it:** the milestone 6 table in [testing-linux.md](testing-linux.md).
+
+## Milestone 7: ready for friends
+
+- The box costs 20 Stone, 10 Wood Logs and 10 Metal Scraps at the Workbench, known from the start. It needs no shard: one Hollow Halls gives three, exactly enough for the first core.
+- One file to install, `ancient-reliquary-0.7.0.kiln`, the same for the server and every player. Kiln refuses players without it.
+- Install steps for G-Portal and friends: [install.md](install.md).
+
+**How you test it:** the milestone 7 table in [testing-linux.md](testing-linux.md), with one friend.
+
+Version 1.0.0 comes when all tables pass. Nothing about saved items changes with it.

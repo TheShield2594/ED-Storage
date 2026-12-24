@@ -53,11 +53,14 @@ Install Kiln into it:
 ./kilnctl deploy reliquary-test --bundle kiln-runtime-0.2.0-dev.33.28.zip
 ```
 
-Your join passwords are in `~/reliquary-test/server/enshrouded_server.json`. Use the Admin one.
+Open `~/reliquary-test/server/enshrouded_server.json`:
+
+- Your join passwords are there. Use the Admin one.
+- **Change `"enableTextChat": false` to `true`.** Without it you cannot type any `/reliquary` command and see no message from the mod. Older versions of this guide left this out.
 
 ## 3. Install the mod
 
-Use `ancient-reliquary-0.6.0.kiln`, or build it with the package command in `CLAUDE.md`.
+Use `ancient-reliquary-0.7.0.kiln`, or build it with the package command in `CLAUDE.md`.
 
 - **Server:** copy it to `~/reliquary-test/server/kiln/mods/`. Delete any older `ancient-reliquary` file there.
 - **Your game:** add the same file in the Kiln Launcher. Then start the game from the launcher: it first builds our models from your own game files. That needs a moment, once per version.
@@ -78,8 +81,8 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.6.0 loaded on the dedicated server.` and `the world is running.` |
-| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.6.0 loaded on the game client.` |
+| Server log | `Ancient Reliquary 0.7.0 loaded on the dedicated server.` and `the world is running.` |
+| Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.7.0 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |
 
@@ -93,7 +96,7 @@ Stop it with:
 
 **Since 0.4.0 the box holds nothing without a core.** As admin, type `/reliquary give radiant 5` in chat and set all five first, as in part 7.
 
-Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft the **Ancient Reliquary** there from 5 Wood Logs. Place it inside the base.
+Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft the **Ancient Reliquary** there from 20 Stone, 10 Wood Logs and 10 Metal Scraps. Place it inside the base.
 
 | # | Do this | Pass |
 |---|---|---|
@@ -194,6 +197,34 @@ Nobody has seen our models in the game yet. If you only have time for one thing,
 **If the box still looks like a magic chest,** or is invisible, your items are safe: only the look failed. Send me the game's `kiln.log` and a screenshot.
 
 Screenshots of tests 1, 6 and 9 help me most.
+
+## 10. Milestone 7 test: two players
+
+Both of you need Kiln and the mod. Your friend can join your PC over your home network if you replace `"ip": "127.0.0.1"` in `enshrouded_server.json` with your PC's address there. Use things you can afford to lose, and count them before and after.
+
+| # | Do this | Pass |
+|---|---|---|
+| 1 | Your friend tries to join without the mod | Refused, and the message names Ancient Reliquary |
+| 2 | Both open the box | Both see the same. What one takes out disappears for the other within about a second |
+| 3 | Put exactly 100 wood in. Both withdraw all of it at the same moment | Together you have 100 |
+| 4 | One deposits wood while the other withdraws wood | The total fits |
+| 5 | Both take the same upgraded weapon at the same moment | One gets it. The other reads that it is no longer there |
+| 6 | One moves a lot of items, the other tries to take out a core | "Someone else is moving things here", or it works afterwards. Nothing is lost |
+| 7 | Deposit a full backpack and kill your game while it runs: `pkill -9 -f enshrouded.exe`. Join again | Every item is in the box or in the backpack, never both |
+| 8 | Withdraw and walk away more than 10 m at once | It stops. What did not move is still in the box |
+| 9 | One picks up an empty box while the other has it open | The other's window closes. No error |
+| 10 | Both craft at different stations from the box, with material for only one | One gets the item |
+| 11 | Your friend, without admin rights, types `/reliquary give radiant` | Refused |
+
+**The crash test,** to learn what a server crash can cost: note what is in the box and in your backpack. Take out one stack and at once run:
+
+```bash
+pkill -9 -f enshrouded_server.exe
+```
+
+Start the server, join, and tell me where the stack is: box, backpack, both or neither. Do it three times. The game saves boxes and backpacks separately, so "both" or "neither" is possible, as with the game's own chests. I want to know how often.
+
+When all of this passes, go on with [install.md](install.md).
 
 ### Optional: bigger stacks
 

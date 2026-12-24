@@ -3,7 +3,7 @@
   <PropertyGroup>
     <KilnModId>ancient-reliquary-servertests</KilnModId>
     <KilnModName>Ancient Reliquary server tests</KilnModName>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <Nullable>enable</Nullable>
     <KilnSide>server</KilnSide>
     <KilnServices>Testing;Blocks;Items;Spawn;Gameplay;Saves;Chat;World;Build;Content;Quests;Players;Combat</KilnServices>

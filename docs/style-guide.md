@@ -119,7 +119,7 @@ An earlier set was rejected: cracked boulders with bronze straps. Ancient object
 
 ## Final models (milestone 6)
 
-**Waiting for the owner's approval.** [Renders](looks/models.jpg).
+**Approved by the owner from the [renders](looks/models.jpg) (2026-12-24).** Not seen in the game yet.
 
 | Thing | Look | Triangles, near to far |
 |---|---|---|
