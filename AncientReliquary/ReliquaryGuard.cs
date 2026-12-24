@@ -12,7 +12,9 @@ public sealed class ReliquaryGuard(Logger log)
 {
     private readonly Dictionary<EntityId, ObjectProtectionHandle> _protected = [];
     private List<EntityId> _boxes = [];
-    private int _stepsNotReady;
+    private const int StepsToWait = 600; // some features start a few steps after the world
+    private int _steps;
+    private bool _reported;
 
     public IReadOnlyList<EntityId> Boxes => _boxes;
 
@@ -24,13 +26,8 @@ public sealed class ReliquaryGuard(Logger log)
     /// <summary>Runs before every game step, so an item put in during one step protects the box in the next.</summary>
     public void Step()
     {
-        if (!KilnFeatures.Ready)
-        {
-            // Some features start a few steps after the world. Complain only if they stay off.
-            if (++_stepsNotReady == 600)
-                log.Error($"Boxes are NOT protected. Off on this game version: {KilnFeatures.Missing}. Do not use the Reliquary; update Kiln.");
-            return;
-        }
+        if (!_reported) Report();
+        if (!KilnFeatures.Ready) return;
         FindBoxes(); // takes 0.03 ms. The game does not reliably announce new boxes.
 
         Dictionary<EntityId, ProtectedObject> wanted = [];
@@ -44,13 +41,27 @@ public sealed class ReliquaryGuard(Logger log)
                 Entity = box,
                 Name = "Ancient Reliquary",
                 Deny = GameplayActions.Transfer | (mayHoldItems ? GameplayActions.Break : GameplayActions.None),
-                Slots = space?.Locked() ?? [.. Enumerable.Range(BoxSpace.FirstSocket, BoxSpace.Sockets)],
+                Slots = space?.Locked(KilnFeatures.MayStore) ?? [.. Enumerable.Range(BoxSpace.FirstSocket, BoxSpace.Sockets)],
                 AllowAdmins = false,
             };
             if (mayHoldItems && OnlyAltarAround(box) is { } altar)
                 wanted[altar] = new ProtectedObject { Entity = altar, Name = "Ancient Reliquary", Deny = GameplayActions.Break, AllowAdmins = false };
         }
         Protect(wanted);
+    }
+
+    /// <summary>Says once whether boxes are safe to fill. The install guide tells people to wait for this line.</summary>
+    private void Report()
+    {
+        bool defined = KilnFeatures.Ready && Spawn.Lookup(ReliquaryBlock.Template) != null
+            && KeepingCores.Kinds.All(kind => !KeepingCores.IdOf(kind).IsNone);
+        if (defined && KilnFeatures.MayStore) log.Info("Ancient Reliquary: ready. Boxes are protected and may be filled.");
+        else if (++_steps < StepsToWait) return;
+        else if (!KilnFeatures.Ready)
+            log.Error($"Boxes are NOT protected. Off on this game version: {KilnFeatures.Missing}. Do not use the Reliquary; update Kiln.");
+        else if (!defined) log.Error("EMERGENCY: the reliquary or its cores do not exist on this game version. Stop the server now and restore a backup.");
+        else log.Error($"Boxes are NOT fully protected, so nothing more goes into them. Off on this game version: {KilnFeatures.Missing}. Update Kiln.");
+        _reported = true;
     }
 
     /// <summary>Forget everything: the world is closing.</summary>

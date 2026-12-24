@@ -31,5 +31,6 @@ public sealed class LoadTests
         Assert.True(mod.IsLoaded, mod.Error ?? kiln.DumpLogs());
         Assert.True(kiln.HasLog("Off on this game version", mod.Id), kiln.DumpLogs());
         Assert.True(kiln.HasLog("Boxes are NOT protected", mod.Id), kiln.DumpLogs());
+        Assert.False(kiln.HasLog("may be filled", mod.Id), kiln.DumpLogs());
     }
 }

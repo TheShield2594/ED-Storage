@@ -9,8 +9,11 @@ public static class RequestRules
     /// <summary>How far a player may stand from the box, in metres.</summary>
     public const double Reach = 10;
 
-    /// <summary>May this player use this box at all? <paramref name="distance"/> is null when a position is unknown.</summary>
-    public static bool MayUse(bool isOurBox, double? distance) => isOurBox && distance is >= 0 and <= Reach;
+    /// <summary>Is this one of our boxes, within reach? <paramref name="distance"/> is null when a position is unknown.</summary>
+    public static bool InReach(bool isOurBox, double? distance) => isOurBox && distance is >= 0 and <= Reach;
+
+    /// <summary>Wishes that put something into the box.</summary>
+    public static bool Fills(Wish kind) => kind is Wish.Deposit or Wish.DepositMatching or Wish.SetCore;
 
     /// <summary>Requests are numbered, so one that arrives twice runs once.</summary>
     public static bool IsNew(uint number, uint lastNumber) => number > lastNumber;

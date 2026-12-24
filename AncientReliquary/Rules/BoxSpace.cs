@@ -52,9 +52,9 @@ public sealed class BoxSpace(IReadOnlyList<SlotUse> slots, Func<uint, int> roomO
     }
 
     /// <summary>The slots a player may not touch on the game's own chest screen: always the sockets, and every empty slot when
-    /// the box is full. Our own window goes through the server, which knows the rules.</summary>
-    public IReadOnlyList<int> Locked() =>
-        [.. Enumerable.Range(0, slots.Count).Where(i => i >= FirstSocket || (!HasRoom && slots[i].IsEmpty))];
+    /// the box is full or may not be filled now. Our own window goes through the server, which knows the rules.</summary>
+    public IReadOnlyList<int> Locked(bool mayStore = true) =>
+        [.. Enumerable.Range(0, slots.Count).Where(i => i >= FirstSocket || (slots[i].IsEmpty && !(HasRoom && mayStore)))];
 
     private int CapacityWith(IEnumerable<uint> cores) => Math.Min(FirstSocket, cores.Sum(roomOf));
 }

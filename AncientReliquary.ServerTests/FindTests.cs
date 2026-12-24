@@ -21,9 +21,13 @@ public sealed partial class ServerTestsMod
         Assert.Equal((3, 1), await Kill(t, home, "Enemy_AncientConstruct_Heavy01"));
         Assert.Equal((0, 0), await Kill(t, home, "Enemy_AncientConstruct_CritterSpider01"));
         int shards = 0;
-        for (int i = 0; i < 12; i++) shards += (await Kill(t, home, "Enemy_AncientConstruct_Modular01_Grunt")).Shards;
+        for (int i = 0; i < 12; i++)
+        {
+            int left = (await Kill(t, home, "Enemy_AncientConstruct_Modular01_Grunt")).Shards;
+            Assert.True(left is 0 or 1, $"one at most, not {left}"); // luck decides; the odds are in the offline tests
+            shards += left;
+        }
         t.Log.Info($"12 small constructs left {shards} shards");
-        Assert.True(shards <= 12, "at most one each"); // luck decides how many; the odds are in the offline tests
     }
 
     [KilnTest(Order = 31, TimeoutSeconds = 60)]

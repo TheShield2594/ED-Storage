@@ -96,4 +96,13 @@ public class BoxSpaceTests
         Assert.False(RequestRules.IsSensible(Wish.TakeCore, 0, 0, 5));
         Assert.False(RequestRules.IsSensible(Wish.TakeCore, 0, 0, -1));
     }
+
+    /// <summary>After a game patch that switched part of the protection off: nothing goes in, everything can come out.</summary>
+    [Fact]
+    public void When_storing_is_off_only_filled_slots_stay_open()
+    {
+        BoxSpace box = Box(Full(3), Small);
+        Assert.Equal(BoxRules.MaxSlots - 3, box.Locked(mayStore: false).Count);
+        Assert.DoesNotContain(2, box.Locked(mayStore: false));
+    }
 }

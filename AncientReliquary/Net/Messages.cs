@@ -11,12 +11,13 @@ public sealed record LookRequest(uint Box, bool Open) : INetMessage<LookRequest>
     public static LookRequest Decode(ref NetReader r) => new(r.UInt32(), r.Bool());
 }
 
-/// <summary>Player to server: a wish to move items. <paramref name="Socket"/> only counts for cores. The server checks everything.</summary>
-public sealed record MoveRequest(uint Number, uint Box, Wish Kind, uint Item, uint Gear, long Count, int Socket = 0) : INetMessage<MoveRequest>
+/// <summary>Player to server: a wish to move items. <paramref name="Socket"/> and <paramref name="Seen"/>,
+/// the core the player saw in it, only count for cores. The server checks everything.</summary>
+public sealed record MoveRequest(uint Number, uint Box, Wish Kind, uint Item, uint Gear, long Count, int Socket = 0, uint Seen = 0) : INetMessage<MoveRequest>
 {
-    public void Encode(NetWriter w) => w.UInt32(Number).UInt32(Box).Byte((byte)Kind).UInt32(Item).UInt32(Gear).Int64(Count).Int32(Socket);
+    public void Encode(NetWriter w) => w.UInt32(Number).UInt32(Box).Byte((byte)Kind).UInt32(Item).UInt32(Gear).Int64(Count).Int32(Socket).UInt32(Seen);
     public static MoveRequest Decode(ref NetReader r) =>
-        new(r.UInt32(), r.UInt32(), (Wish)r.Byte(), r.UInt32(), r.UInt32(), r.Int64(), r.Int32());
+        new(r.UInt32(), r.UInt32(), (Wish)r.Byte(), r.UInt32(), r.UInt32(), r.Int64(), r.Int32(), r.UInt32());
 }
 
 /// <summary>Server to player: what the box and the player's backpack hold. <paramref name="Cores"/> is the core in each socket,

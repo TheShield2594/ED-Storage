@@ -7,41 +7,55 @@ namespace AncientReliquary;
 /// is always either in the box or in the backpack. Server only, tick thread only.</summary>
 public static class Sockets
 {
+    private const string Changed = "Someone else changed that socket. Look again.";
+
     /// <summary>Takes the core out of a socket, if the stacks in the box still fit without it.</summary>
-    public static async Task<string> Take(EntityId player, EntityId box, int socket)
+    /// <param name="seen">The core the player saw there. If another lies there by now, nothing happens.</param>
+    public static async Task<string> Take(EntityId player, EntityId box, int socket, uint seen)
     {
         if (Storage.SpaceOf(box) is not { } space || space.Cores[socket] == 0) return "There is no core in that socket.";
+        if (space.Cores[socket] != seen) return Changed;
         if (InTheWay(space, socket, 0) is { } text) return text;
         return await TakeOut(player, box, socket) ?? "Took out the core.";
     }
 
     /// <summary>Puts a core from the backpack into a socket. A core that is already there comes out first.</summary>
-    public static async Task<string> Set(EntityId player, EntityId box, int socket, uint core)
+    /// <param name="seen">The core the player saw there, 0 for an empty socket. If that changed, nothing happens.</param>
+    public static async Task<string> Set(EntityId player, EntityId box, int socket, uint core, uint seen)
     {
         if (!KilnFeatures.Ready) return "Off on this game version.";
         if (KeepingCores.RoomOf(core) == 0) return "Only Keeping Cores fit in a socket.";
         if (Storage.SpaceOf(box) is not { } space) return "Nothing moved.";
         if (space.IsBlocked(socket)) return "Something else lies in that socket. Withdraw it first.";
-        if (space.Cores[socket] == core) return "That socket already holds such a core.";
+        if (space.Cores[socket] != seen) return Changed;
+        if (seen == core) return "That socket already holds such a core.";
         if (InBackpack(player, core).Count == 0) return "That core is no longer in your backpack.";
 
-        bool swap = space.Cores[socket] != 0;
+        bool swap = seen != 0;
         if (swap)
         {
             // Between the two moves the box may hold more than it has room for. That is harmless: nothing leaves it.
             if (InTheWay(space, socket, core) is { } text) return text;
             if (await TakeOut(player, box, socket) is { } problem) return problem;
         }
+        if (await PutIn(player, box, socket, core)) return swap ? "Swapped the core." : "The core is set.";
+        if (!swap) return "The core did not go in. Take it off your action bar and try again.";
+        // The items in the box count on the old core's room, so it goes back.
+        return await PutIn(player, box, socket, seen) ? "The new core did not go in, so the old one is back. Take the new one off your action bar and try again."
+            : "The new core did not go in, and the old one is in your backpack. Set one of them again.";
+    }
+
+    /// <summary>Moves one such core from the backpack into an empty socket.</summary>
+    private static async Task<bool> PutIn(EntityId player, EntityId box, int socket, uint core)
+    {
         foreach (InventorySlot slot in InBackpack(player, core))
         {
-            InventorySlot spot = Items.Read(box)!.Slots[BoxSpace.FirstSocket + socket];
-            if (!spot.IsEmpty) break; // someone else was faster
+            if (Items.Read(box)?.Slots[BoxSpace.FirstSocket + socket] is not { IsEmpty: true } spot) return false; // someone else was faster
             MoveResult result = await Items.MoveChecked(player, slot, box, 1, spot);
-            if (result.Succeeded) return swap ? "Swapped the core." : "The core is set.";
-            if (result.Status != ItemsStatus.Refused) break; // refused: on the action bar. Try the next one.
+            if (result.Succeeded) return true;
+            if (result.Status != ItemsStatus.Refused) return false; // refused: on the action bar. Try the next one.
         }
-        return swap ? "The old core is in your backpack, but the new one did not go in. Try again."
-            : "The core did not go in. Take it off your action bar and try again.";
+        return false;
     }
 
     /// <summary>The first empty socket, or null.</summary>

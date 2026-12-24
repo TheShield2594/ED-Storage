@@ -46,7 +46,9 @@ Players have reported Kiln working on G-Portal. We have not tried it, and neithe
 |---|---|
 | `build ...: verified` | Kiln knows this version of the game |
 | `Ancient Reliquary 0.7.1 loaded on the dedicated server.` | The mod runs |
-| `Ancient Reliquary: the world is running.` | Ready to join |
+| `Ancient Reliquary: ready. Boxes are protected and may be filled.` | Ready to join. It comes a little after the others |
+
+**All three must be there, and no line with `EMERGENCY`, `Off on this game version` or `NOT`** from Ancient Reliquary. If there is one, put nothing into a box and send me the log.
 
 If there is no `kiln.log` at all, ask G-Portal's support to set `WINEDLLOVERRIDES` to `dinput8=n,b`.
 
@@ -65,9 +67,11 @@ Only when part A worked, and all tests with a friend passed.
 ### Every time there is a game update
 
 1. Turn off automatic updates in the panel, if G-Portal offers that. **I do not know whether it does.**
-2. Before updating: as admin, type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. Everything moves into the normal chests of that box's base. Type `/reliquary list` again: every box must show 0 stacks and 0 cores. Then stop the server and make a backup.
-3. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
-4. Read `kiln.log`. The box may be filled again when all three lines are there.
+2. Before updating: as admin, type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. Everything moves into the normal chests of that box's base. Type `/reliquary list` again: every box must show 0 stacks and 0 cores. 
+3. If you raised stack sizes: `/reliquary bigstacks` must find nothing, in chests and backpacks too. Split what it lists by hand and look again. It only sees players who are online and chests that are loaded, see "Taking the mod out" below. If Kiln does not work on the new version, big stacks are cut and the rest is gone.
+4. Stop the server and make a backup.
+5. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
+6. Read `kiln.log` as in part A. The box may be filled again only when all three lines are there and none of the bad ones.
 
 Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
 
@@ -76,6 +80,10 @@ Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
 1. Empty every box as above and pick it up. `/reliquary list` must then say that none is placed.
 2. If you ever raised stack sizes: `/reliquary bigstacks` must find nothing. **It only sees players who are online and chests that are loaded.** So have every player who ever held a big stack join while you run it, and visit each base with chests and run it there too. Whoever is not checked can lose items.
 3. Stop the server, make a backup, then delete the mod's file from `kiln/mods/`. Cores and shards that are left turn into "missing" items.
+
+### Who may use the box
+
+Everyone near it whose role may open chests: `canAccessInventories` of their group in `enshrouded_server.json`, the same right the game's own chests ask for. Everybody else is refused.
 
 ### If the box vanished
 

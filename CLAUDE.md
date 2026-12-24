@@ -40,7 +40,8 @@ Items must never be lost or duplicated.
 - Stored items are real game stacks in a real container. Never keep our own item counts as the source of truth.
 - Move with `Items.MoveChecked`. Never take-then-give: it destroys gear state.
 - Merge only truly identical stacks. Show gear one by one.
-- For every request, check the sender, the distance and that the target is our box. The game does not check these.
+- For every request, check the sender, their right to open chests, the distance and that the target is our box. The game does not check these.
+- Nothing goes into a box unless `KilnFeatures.MayStore`. Taking out must still work then.
 - Refuse to remove a box that holds anything, or a drive whose space is in use.
 - Anything we put into a box goes to a slot we name (`BoxSpace.Place`). If the game chose, it could land in a socket or beyond the cores' room.
 - Never make a Keeping Core an ingredient of any recipe: stations craft from the box and would pull it out of its socket.

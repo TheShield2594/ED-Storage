@@ -81,7 +81,7 @@ grep "Ancient Reliquary" ~/reliquary-test/server/kiln/logs/kiln.log
 
 | Check | Pass |
 |---|---|
-| Server log | `Ancient Reliquary 0.7.1 loaded on the dedicated server.` and `the world is running.` |
+| Server log | `Ancient Reliquary 0.7.1 loaded on the dedicated server.` and `ready. Boxes are protected and may be filled.` |
 | Start the game from the launcher, reach the main menu, then read `kiln/logs/kiln.log` in the game's folder | `Ancient Reliquary 0.7.1 loaded on the game client.` |
 | In the game: Join, Dedicated server, search for `127.0.0.1` | You get in |
 | Stop the server, start it again, rejoin | Same lines, no errors, same world |

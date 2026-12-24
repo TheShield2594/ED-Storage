@@ -76,7 +76,7 @@ public sealed class StockTests
     [InlineData(true, null, false)]
     [InlineData(true, double.NaN, false)]
     public void Only_our_box_and_only_nearby(bool ours, double? distance, bool allowed) =>
-        Assert.Equal(allowed, RequestRules.MayUse(ours, distance));
+        Assert.Equal(allowed, RequestRules.InReach(ours, distance));
 
     [Fact]
     public void Repeated_and_senseless_requests_are_refused()
@@ -109,7 +109,7 @@ public sealed class StockTests
         Assert.Equal(view.Stored, back.Stored);
         Assert.Equal(view.Backpack, back.Backpack);
 
-        var move = new MoveRequest(3, 9, Wish.Deposit, Sword, 77, 1, 4);
+        var move = new MoveRequest(3, 9, Wish.Deposit, Sword, 77, 1, 4, 5);
         writer = new();
         move.Encode(writer);
         reader = new(writer.WrittenSpan);

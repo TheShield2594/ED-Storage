@@ -38,7 +38,7 @@ public sealed partial class ServerTestsMod
         var (box, bag, _) = await Setup(t);
         await t.Ticks(3);
         Assert.True(IsProtected(box), "a new box is noticed at once");
-        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 0));
+        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 0, Id(Kindled)));
         Assert.Equal(0, Storage.SpaceOf(box)!.Capacity);
         await t.Ticks(3);
         Assert.False(IsProtected(box), "an empty box may be picked up");
@@ -77,28 +77,40 @@ public sealed partial class ServerTestsMod
         EntityId bag = Items.FindInventories().First(c => Spawn.Inspect(c)?.TemplateName == GameChestTemplate && Items.Read(c)!.UsedSlots > 0);
         var before = Contents([box, bag]);
 
-        string refused = await Sockets.Take(bag, box, 3);
+        string refused = await Sockets.Take(bag, box, 3, Id(Kindled));
         Assert.Equal($"This core is keeping your items. Take out {Kindled.Room} stacks first.", refused);
         Assert.Equal(Kindled.Room, Storage.SpaceOf(box)!.Capacity);
 
         Assert.True(Items.Read(bag)!.Count(KeepingCores.IdOf(Radiant)) == 1, "the core from the setup is in the chest");
-        Assert.Equal("Swapped the core.", await Sockets.Set(bag, box, 3, Id(Radiant)));
+        // What the player saw is no longer true: nothing happens.
+        Assert.Equal("Someone else changed that socket. Look again.", await Sockets.Set(bag, box, 3, Id(Radiant), seen: 0));
+        Assert.Equal("Someone else changed that socket. Look again.", await Sockets.Take(bag, box, 3, Id(Radiant)));
+
+        // The new core is gone before the swap is done: the old one goes back.
+        var race = await Task.WhenAll(Sockets.Set(bag, box, 3, Id(Radiant), Id(Kindled)), Sockets.Set(bag, box, 1, Id(Radiant), seen: 0));
+        t.Log.Info($"swap without its core: {string.Join(" / ", race)}");
+        Assert.True(race[0].StartsWith("The new core did not go in, so the old one is back."), race[0]);
+        Assert.Equal((Id(Kindled), Id(Radiant)), (Storage.SpaceOf(box)!.Cores[3], Storage.SpaceOf(box)!.Cores[1]));
+        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 1, Id(Radiant)));
+        Assert.True(before.SequenceEqual(Contents([box, bag])), "nothing may be lost or duplicated");
+
+        Assert.Equal("Swapped the core.", await Sockets.Set(bag, box, 3, Id(Radiant), Id(Kindled)));
         Assert.Equal((Radiant.Room, 1), (Storage.SpaceOf(box)!.Capacity, Items.Read(bag)!.Count(KeepingCores.IdOf(Kindled))));
 
-        Assert.Equal("That core is no longer in your backpack.", await Sockets.Set(bag, box, 0, Id(Radiant)));
-        Assert.Equal("Only Keeping Cores fit in a socket.", await Sockets.Set(bag, box, 0, Wood.Id.Value));
-        Assert.Equal("The core is set.", await Sockets.Set(bag, box, 0, Id(Kindled)));
-        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 0));
+        Assert.Equal("That core is no longer in your backpack.", await Sockets.Set(bag, box, 0, Id(Radiant), seen: 0));
+        Assert.Equal("Only Keeping Cores fit in a socket.", await Sockets.Set(bag, box, 0, Wood.Id.Value, seen: 0));
+        Assert.Equal("The core is set.", await Sockets.Set(bag, box, 0, Id(Kindled), seen: 0));
+        Assert.Equal("Took out the core.", await Sockets.Take(bag, box, 0, Id(Kindled)));
         Assert.True(before.SequenceEqual(Contents([box, bag])), "nothing may be lost or duplicated");
 
         // Two take the same core at once: one gets it.
-        await Sockets.Set(bag, box, 0, Id(Kindled));
-        var both = await Task.WhenAll(Sockets.Take(bag, box, 0), Sockets.Take(bag, box, 0));
+        await Sockets.Set(bag, box, 0, Id(Kindled), seen: 0);
+        var both = await Task.WhenAll(Sockets.Take(bag, box, 0, Id(Kindled)), Sockets.Take(bag, box, 0, Id(Kindled)));
         t.Log.Info($"two at once: {string.Join(" / ", both)}");
         Assert.Equal(1, both.Count(b => b == "Took out the core."));
         Assert.True(before.SequenceEqual(Contents([box, bag])), "still nothing lost or duplicated");
 
-        await Sockets.Set(bag, box, 4, Id(Kindled));
+        await Sockets.Set(bag, box, 4, Id(Kindled), seen: 0);
         Directory.CreateDirectory(Context.DataDirectory);
         File.WriteAllText(CoreFile, JsonSerializer.Serialize(Snapshot(box)));
         Assert.True((await Saves.Request()).Success, "the world must save");
@@ -120,6 +132,6 @@ public sealed partial class ServerTestsMod
     private static async Task AddCore(EntityId box, EntityId by, int socket, CoreKind kind)
     {
         await Give(by, KeepingCores.IdOf(kind), 1);
-        Assert.Equal("The core is set.", await Sockets.Set(by, box, socket, Id(kind)));
+        Assert.Equal("The core is set.", await Sockets.Set(by, box, socket, Id(kind), seen: 0));
     }
 }
