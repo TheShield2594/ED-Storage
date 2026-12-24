@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "materials": {
+    "box": {
+      "kind": "opaque",
+      "albedo": "assets/textures/box_albedo.png",
+      "normal": "assets/textures/box_normal.png",
+      "metallicRoughness": "assets/textures/box_mr.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "map": "assets/textures/box_glow.png",
+        "strength": 3
+      }
+    },
+    "core1": {
+      "kind": "opaque",
+      "albedo": "assets/textures/core1_albedo.png",
+      "normal": "assets/textures/core1_normal.png",
+      "metallicRoughness": "assets/textures/core1_mr.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "map": "assets/textures/core1_glow.png",
+        "strength": 3
+      }
+    },
+    "core2": {
+      "kind": "opaque",
+      "albedo": "assets/textures/core2_albedo.png",
+      "normal": "assets/textures/core2_normal.png",
+      "metallicRoughness": "assets/textures/core2_mr.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "map": "assets/textures/core2_glow.png",
+        "strength": 3
+      }
+    },
+    "silent": {
+      "kind": "opaque",
+      "albedo": "assets/textures/silent_albedo.png",
+      "normal": "assets/textures/silent_normal.png",
+      "metallicRoughness": "assets/textures/silent_mr.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "shard": {
+      "kind": "opaque",
+      "albedo": "assets/textures/shard_albedo.png",
+      "normal": "assets/textures/shard_normal.png",
+      "metallicRoughness": "assets/textures/shard_mr.png",
+      "metallic": 1,
+      "roughness": 1
+    }
+  }
+}

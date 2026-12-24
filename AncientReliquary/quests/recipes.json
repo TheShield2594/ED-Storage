@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "knowledge": {
+    "kindled_core_known": { "scope": "world" },
+    "radiant_core_known": { "scope": "world" }
+  }
+}

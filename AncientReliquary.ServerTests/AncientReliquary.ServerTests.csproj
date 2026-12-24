@@ -1,0 +1,17 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.28">
+  <!-- Tests that run inside a real dedicated server. THROWAWAY WORLDS ONLY: they build a base and place chests. Never release this. -->
+  <PropertyGroup>
+    <KilnModId>ancient-reliquary-servertests</KilnModId>
+    <KilnModName>Ancient Reliquary server tests</KilnModName>
+    <Version>0.7.1</Version>
+    <Nullable>enable</Nullable>
+    <KilnSide>server</KilnSide>
+    <KilnServices>Testing;Blocks;Items;Spawn;Gameplay;Saves;Chat;World;Build;Content;Quests;Players;Combat</KilnServices>
+    <KilnBake>false</KilnBake>
+    <NoWarn>$(NoWarn);KILN121</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The same code the mod runs, called directly: a server without players has nobody to send requests. -->
+    <Compile Include="../AncientReliquary/Storage.cs;../AncientReliquary/Looks.cs;../AncientReliquary/StackSizes.cs;../AncientReliquary/KilnFeatures.cs;../AncientReliquary/KeepingCores.cs;../AncientReliquary/Sockets.cs;../AncientReliquary/ReliquaryGuard.cs;../AncientReliquary/ReliquaryBlock.cs;../AncientReliquary/Rules/CreatureDrops.cs;../AncientReliquary/Rules/Stock.cs;../AncientReliquary/Rules/BoxSpace.cs;../AncientReliquary/Rules/BoxRules.cs" />
+  </ItemGroup>
+</Project>

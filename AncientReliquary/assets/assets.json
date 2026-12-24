@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "blob",
+      "file": "cooked/box.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "4dd10ef7-c285-4b7c-be5b-0ae2310568c7",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/box.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/box.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/core1.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "32f8a195-7e41-478b-b573-ed391c02c36e",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/core1.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/core1.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/core2.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ce8c2f48-82c8-414a-8704-8e0251062b25",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/core2.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/core2.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/silent.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "c9015d5b-0bc6-49a0-ae32-b9ba5ab7d0d5",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/silent.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/silent.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/shard.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "749fe08c-d040-44c6-a99f-63aaf1b5a852",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/shard.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/shard.blob"
+        }
+      ]
+    }
+  ]
+}
