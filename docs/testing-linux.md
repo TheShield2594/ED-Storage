@@ -123,7 +123,7 @@ If a friend can join: both grab the same stack at the same moment. One of you ge
 Optional, to measure what a crash can cost: take a stack from the box, then at once run this and start the server again. Tell me where the stack is: box, backpack, both or neither.
 
 ```bash
-pkill -9 -f 'reliquary-test.server.enshrouded_server.exe'
+for p in $(pgrep -f enshrouded_server.exe); do [ /proc/$p/cwd -ef ~/reliquary-test/server ] && kill -9 $p; done
 ```
 
 If anything fails, send me both `kiln.log` files.
@@ -225,7 +225,7 @@ Both of you need Kiln and the mod. Your friend can join your PC over your home n
 **The crash test,** to learn what a server crash can cost: note what is in the box and in your backpack. Take out one stack and at once run:
 
 ```bash
-pkill -9 -f 'reliquary-test.server.enshrouded_server.exe'
+for p in $(pgrep -f enshrouded_server.exe); do [ /proc/$p/cwd -ef ~/reliquary-test/server ] && kill -9 $p; done
 ```
 
 Start the server, join, and tell me where the stack is: box, backpack, both or neither. Do it three times. The game saves boxes and backpacks separately, so "both" or "neither" is possible, as with the game's own chests. I want to know how often.
