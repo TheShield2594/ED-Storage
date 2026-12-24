@@ -67,9 +67,9 @@ public sealed class ReliquaryWindow
 
     public void Answer(MoveAnswer answer)
     {
-        if (answer.Number < _asked) return; // a late answer to an older request
+        if (answer.Number < Math.Max(_asked, _answered)) return; // a late answer to an older request
         _message = answer.Text;
-        _answered = Math.Max(_answered, answer.Number);
+        _answered = answer.Number;
     }
 
     // ---------------------------------------------------------------- drawing
