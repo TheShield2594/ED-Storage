@@ -13,6 +13,8 @@ public class CreatureDropsTests
     [InlineData("Enemy_Skeleton_Elite_Melee01", 0, 0, 0)]                        // the same enemy outside the halls
     [InlineData("Enemy_AncientConstruct_Modular01_Grunt", 0.05, 1, 1)]
     [InlineData("Enemy_AncientConstruct_Modular01_Grunt", 0.3, 1, 0)]
+    [InlineData("Enemy_AncientConstruct_Modular01_Grunt", 0.499, 1, 0)]
+    [InlineData("Enemy_AncientConstruct_Modular01_Grunt", 0.5, 0, 0)]
     [InlineData("Enemy_AncientConstruct_Heavy01", 0.99, 3, 1)]
     [InlineData("Enemy_AncientConstruct_CritterSpider01", 0, 0, 0)]
     [InlineData("Enemy_Vukah_Melee", 0, 0, 0)]
