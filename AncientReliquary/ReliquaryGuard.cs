@@ -88,7 +88,7 @@ public sealed class ReliquaryGuard(Logger log)
         if (defined && ProtectsFully) log.Info("Ancient Reliquary: ready. Boxes are protected and may be filled.");
         else if (++_steps < StepsToWait) return;
         else if (!KilnFeatures.Ready)
-            log.Error($"Boxes are NOT protected. Off on this game version: {KilnFeatures.Missing}. Do not use the Reliquary; update Kiln.");
+            log.Error($"Boxes are NOT protected. Off on this game version: {KilnFeatures.Missing}. Put nothing in, take out what is in there, and leave all Flame Altars alone. Update Kiln.");
         else if (!defined) log.Error("EMERGENCY: the reliquary or its cores do not exist on this game version. Stop the server now and restore a backup.");
         else log.Error($"Boxes are NOT fully protected, so nothing more goes into them. Off on this game version: {(KilnFeatures.MayStore ? "see the errors above" : KilnFeatures.Missing)}. Nobody may remove a Flame Altar near a filled box. Update Kiln.");
         _reported = true;

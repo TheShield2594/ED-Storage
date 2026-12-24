@@ -1,3 +1,4 @@
+using AncientReliquary.Rules;
 using Kiln;
 
 namespace AncientReliquary;
@@ -5,6 +6,7 @@ namespace AncientReliquary;
 /// <summary>Chat commands. All but "open" and "addcore" are for admins and also work in the server console folder.</summary>
 public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool> openNearest, Func<EntityId, Task<string>> addCore, AncientFinds finds, Logger log)
 {
+    private readonly BoxNumbers<EntityId> _numbers = new();
     private bool _emptying;
 
     [Command("reliquary list", Description = "Lists every placed Ancient Reliquary", Permission = CommandPermission.Admin)]
@@ -12,8 +14,8 @@ public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool>
     {
         if (!KilnFeatures.Ready) throw new CommandException($"Off on this game version: {KilnFeatures.Missing}");
         if (guard.Boxes.Count == 0) return "No Ancient Reliquary is placed.";
-        return string.Join("\n", guard.Boxes.Select((box, i) =>
-            $"{i + 1}: at {World.Position(box)}, {(Storage.SpaceOf(box) is { } s ? $"{s.Used} of {s.Capacity} stacks, {s.Cores.Count(c => c != 0)} core(s)" : "not ready")}"));
+        return string.Join("\n", _numbers.Of(guard.Boxes).Select(b =>
+            $"{b.Number}: at {World.Position(b.Box)}, {(Storage.SpaceOf(b.Box) is { } s ? $"{s.Used} of {s.Capacity} stacks, {s.Cores.Count(c => c != 0)} core(s)" : "not ready")}"));
     }
 
     /// <summary>A second way in, in case a game patch breaks opening the window from the box itself.</summary>
@@ -65,15 +67,16 @@ public sealed class ReliquaryCommands(ReliquaryGuard guard, Func<EntityId, bool>
     }
 
     [Command("reliquary empty", Description = "Moves everything from a box into the normal chests of its base", Permission = CommandPermission.Admin)]
-    private async Task Empty(CommandContext c, int number = 1)
+    private async Task Empty(CommandContext c, int number = 0)
     {
-        if (number < 1 || number > guard.Boxes.Count) throw new CommandException($"There is no box {number}. See /reliquary list.");
+        if (_numbers.Find(number, guard.Boxes) is not { } box)
+            throw new CommandException(number == 0 ? "Say which box: /reliquary empty 1. See /reliquary list." : $"There is no box {number}. See /reliquary list.");
         if (_emptying) throw new CommandException("Already emptying a box. Wait for it to finish.");
         _emptying = true;
         try
         {
-            string result = await EmptyBox.Run(guard.Boxes[number - 1]);
-            log.Info($"/reliquary empty {number}: {result}"); // the server console does not show late answers
+            string result = await EmptyBox.Run(box);
+            log.Info($"/reliquary empty, box at {World.Position(box)}: {result}"); // the server console does not show late answers
             c.Reply(result);
         }
         finally { _emptying = false; }

@@ -116,7 +116,7 @@ Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft
 | 8 | Place a few normal chests in the base and type `/reliquary empty` in chat | Everything moves to the chests |
 | 9 | Take a core from the chests into your backpack. Pick up the Flame Altar and try to set the core | Refused, with a message that no Flame Altar covers the box |
 | 10 | Place the altar again, set the core, then take it out | Both work |
-| 11 | Pick up the empty box, place it again | It works |
+| 11 | Pick up the empty box, place it again, and set a core for the next tests | It works |
 
 Do test 3 with something you can afford to lose: nobody, including Kiln's authors, has seen it run with a real player yet.
 
