@@ -29,6 +29,8 @@ Decline Kiln updates in the launcher until you update the server too.
 
 Players have reported Kiln working on G-Portal. We have not tried it, and neither have Kiln's authors. So do part A first, with nothing at stake.
 
+**A backup** below always means both folders, downloaded while the server is stopped: `savegame` and, once Kiln has run there, `kiln/data/worlds`. The first is the world, the second is what Kiln noted about it.
+
 ### A. Does it run there?
 
 1. Tell your friends the server is down for a while, and stop it in the G-Portal panel.
@@ -55,7 +57,7 @@ If there is no `kiln.log` at all, ask G-Portal's support to set `WINEDLLOVERRIDE
 
 Only when part A worked, and all tests with a friend passed.
 
-1. Stop the server and download a fresh copy of `savegame`.
+1. Stop the server and make a fresh backup.
 2. Change `"saveDirectory"` back to `"./savegame"`.
 3. In `kiln/config/`, make sure `ancient-reliquary.json` says `"materialStackMultiplier": 1`, or is not there.
 4. Start the server, read the log as above, and tell your friends to use the launcher from now on.
@@ -63,7 +65,7 @@ Only when part A worked, and all tests with a friend passed.
 ### Every time there is a game update
 
 1. Turn off automatic updates in the panel, if G-Portal offers that. **I do not know whether it does.**
-2. Before updating: as admin, type `/reliquary empty` beside the box. Everything moves into normal chests. Then stop the server and download `savegame`.
+2. Before updating: as admin, type `/reliquary empty` beside the box. Everything moves into normal chests. Then stop the server and make a backup.
 3. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
 4. Read `kiln.log`. The box may be filled again when all three lines are there.
 
@@ -73,8 +75,8 @@ Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
 
 1. `/reliquary empty`, then pick up the box and check that nothing is left with `/reliquary list`.
 2. If you ever raised stack sizes: `/reliquary bigstacks` must list nothing.
-3. Stop the server, download `savegame`, then delete the mod's file from `kiln/mods/`. Cores and shards that are left turn into "missing" items.
+3. Stop the server, make a backup, then delete the mod's file from `kiln/mods/`. Cores and shards that are left turn into "missing" items.
 
 ### If the box vanished
 
-Stop the server **at once** and do not start it again. Put the mod back, delete what is in `savegame` and upload your newest copy, then start. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.
+Stop the server **at once** and do not start it again. Put the mod back, replace both folders with your newest backup, then start. Kiln also makes a copy by itself when it runs without our mod, see [testing-linux.md](testing-linux.md#if-the-box-ever-vanishes). Without Kiln there is no such copy: yours is the only one.

@@ -197,7 +197,8 @@ Ancient constructs live in Cinder's Cradle, around level 45 and up. The communit
 ## G-Portal
 
 - Kiln's docs list G-Portal as working, based on **one player's report** with an older version (0.2.0-dev.31.33). The Kiln team has not run a rented server.
-- Install: stop the server, upload `dinput8.dll` and the `kiln` folder next to `enshrouded_server.exe`, start, then read `kiln/logs/kiln.log`. Our mod goes in `kiln/mods/`.
+- Install: stop the server, upload `dinput8.dll` and the `kiln` folder next to `enshrouded_server.exe`, start, then read `kiln/logs/kiln.log`. Our mod goes in `kiln/mods/`. Steps: [install.md](install.md).
+- **Rehearsed here (2026-12-24), not on G-Portal:** Kiln's server pack for rented hosts, unzipped over a plain server with only our packaged mod and the test mod added. It loads, and all 18 server tests pass.
 
 ## Similar mods
 
@@ -288,5 +289,11 @@ Not tested here: the socket row in a real game, and whether the game's own chest
 - All the game's storage chests share one skeleton. Its moving part is the front, which hangs from its top edge and swings out 16 degrees. There is no lid.
 - A dedicated server never draws models, so it skips converting them.
 - Kiln's docs say its materials have not been seen in the game yet, and that a model that cannot be built falls back to the look it started from. Neither is tested by us.
+
+**Milestone 7**, no player, 0.7.0 on Kiln's server pack:
+
+- The pack has no `.exe` files and the same `dinput8.dll` as the full install.
+- Changing `saveDirectory` starts a new world and leaves the old save file untouched. Kiln keeps its notes by the world's own id, so two worlds do not mix.
+- `kilnctl init` makes a server with text chat **off**. The game then does not send typed lines (Kiln's docs), so no command works. The guides say to switch it on.
 
 Not tested: the backup before a format change. There is only one format so far.
