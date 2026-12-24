@@ -52,7 +52,7 @@ Players have reported Kiln working on G-Portal. We have not tried it, and neithe
 
 - **`EMERGENCY`: stop the server at once.** Boxes, cores or big stacks are already missing from the running world, and every save makes that final. Follow [If the box vanished](#if-the-box-vanished), and send me the log. This holds for every start, also after an update.
 - **`Off on this game version` or `NOT`:** nothing is lost yet, but the Flame Altar around a filled box may no longer be held. Without its altar, a box and its items are gone at the next restart. So:
-  1. Tell everyone to leave all Flame Altars alone and to put nothing into a box.
+  1. Have everyone else leave, and stay away until the boxes are empty or the mod works fully again. Leave all Flame Altars alone and put nothing into a box.
   2. Type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. If the commands refuse, go to every box you placed and take everything out by hand, cores too. Open each one again to check that it is empty.
   3. If neither works, stop the server and leave it off. The items are still in the saved world, but only a version of Kiln or the mod that works can get them out. Make a backup now, and do not start the server without one.
   4. Send me the log.
@@ -74,9 +74,13 @@ Only when part A worked, and all tests with a friend passed.
 ### Every time there is a game update
 
 1. Turn off automatic updates in the panel, if G-Portal offers that. **I do not know whether it does.**
-2. If you raised stack sizes, do this while everyone is online: `/reliquary bigstacks` must find nothing in backpacks and normal chests. Split what it lists by hand and look again. It only sees players who are online and chests that are loaded, see "Taking the mod out" below. If Kiln does not work on the new version, big stacks are cut and the rest is gone.
+2. Only if you ever raised stack sizes: check for big stacks, because if Kiln does not work on the new version they are cut and the rest is gone. `/reliquary bigstacks` sees only players who are online and chests that are loaded, so:
+   - Have every player who ever held a big stack join. From now on nobody moves items, except to split what the command lists.
+   - Go to each base with chests, type `/reliquary bigstacks` there and split what it lists in chests and backpacks. What it lists in a reliquary is split when you empty that one.
+   - Type it once more with everyone still online. Then the others leave at once, without touching their items. Anyone who did move something is checked again first.
+   - If you could not check every player and every chest, do not update yet.
 3. **Have everyone else leave, and stay away until the update is done.** Anybody still playing could put things back into a box you have just emptied, and lose them.
-4. Before updating: as admin, type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. Everything moves into the normal chests of that box's base. If you raised stack sizes, `/reliquary bigstacks` must now find nothing at all.
+4. Before updating: as admin, type `/reliquary list`, then `/reliquary empty 1` for box 1, `/reliquary empty 2` for box 2 and so on. Everything moves into the normal chests of that box's base. If you ever raised stack sizes, go to each base with chests once more: `/reliquary bigstacks` must find nothing at all there.
 5. As the very last thing, type `/reliquary list` again: every box must show 0 stacks and 0 cores. Stop the server right after that, and make a backup.
 6. Update the game, then Kiln when a version for it is out, on the server and at everyone's PC.
 7. Read `kiln.log` as in part A. The box may be filled again only when all three lines are there and none of the bad ones. At `EMERGENCY`, stop the server at once, as described there.
@@ -86,7 +90,7 @@ Never use the panel's "reinstall" while a box is filled. It may remove Kiln.
 ### Taking the mod out for good
 
 1. Empty every box as above and pick it up. `/reliquary list` must then say that none is placed.
-2. If you ever raised stack sizes: `/reliquary bigstacks` must find nothing. **It only sees players who are online and chests that are loaded.** So have every player who ever held a big stack join while you run it, and visit each base with chests and run it there too. Whoever is not checked can lose items.
+2. If you ever raised stack sizes: `/reliquary bigstacks` must find nothing. **It only sees players who are online and chests that are loaded.** So check every player and every base as in step 2 of a game update. Whoever is not checked can lose items.
 3. Have everyone else leave and stay away. As the very last thing, `/reliquary list` must still say that none is placed.
 4. Stop the server, make a backup, then delete the mod's file from `kiln/mods/`. Cores and shards that are left turn into "missing" items.
 
