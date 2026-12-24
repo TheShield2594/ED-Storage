@@ -97,6 +97,7 @@ The game does not check distance or permission on transfers, so our server code 
 - **Removing a placed object destroys what it holds** (Kiln's build docs). `Gameplay.ProtectObject` can refuse the pickup, and we use that whenever the box is not empty.
 - The protection must be put back after every restart, because the box gets a new entity id.
 - **Removing the last Flame Altar destroys the box at the next restart.** (Tested) It stays in the world until then, and all 120 stacks go with it. So while a box holds items, the only altar around it cannot be picked up or abandoned.
+- An empty box does not hold its altar. If no altar covers it any more, nothing can be put in until one does. (Tested up to the refusal itself)
 - If two altars cover the box, either may go. The one left is then protected.
 - Other mods and admin tools can still remove a box or an altar. The protection only stops players.
 - **Closed gap:** two players could use an empty box in the same game step (1/60 s), one setting the first core and one picking the box up. The box is now protected before the core moves. Tested on a server up to the protection itself; the race needs two players.

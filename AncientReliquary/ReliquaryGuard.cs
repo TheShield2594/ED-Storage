@@ -24,6 +24,12 @@ public sealed class ReliquaryGuard(Logger log)
     /// <summary>Is this one of our boxes, or the altar that keeps a filled one safe?</summary>
     public bool IsProtected(EntityId entity) => _protected.ContainsKey(entity);
 
+    /// <summary>Null when things may go into this box, else what to tell the player. Taking out always works.</summary>
+    public static string? WhyNotFill(EntityId box) =>
+        !KilnFeatures.MayStore ? "Storing is off: this game version cannot protect the reliquary fully. You can still take things out."
+        : AltarsAround(box).Count == 0 ? "No Flame Altar covers this reliquary, so it would vanish with the next restart. Place one before you store anything."
+        : null;
+
     /// <summary>Protects a box that is still empty, now, because something is about to go in. Call <see cref="StopExpecting"/> after.</summary>
     public void ExpectItems(EntityId box)
     {
@@ -51,10 +57,10 @@ public sealed class ReliquaryGuard(Logger log)
                 Entity = box,
                 Name = "Ancient Reliquary",
                 Deny = GameplayActions.Transfer | (mayHoldItems ? GameplayActions.Break : GameplayActions.None),
-                Slots = space?.Locked(KilnFeatures.MayStore) ?? [.. Enumerable.Range(BoxSpace.FirstSocket, BoxSpace.Sockets)],
+                Slots = space?.Locked(WhyNotFill(box) == null) ?? [.. Enumerable.Range(BoxSpace.FirstSocket, BoxSpace.Sockets)],
                 AllowAdmins = false,
             };
-            if (mayHoldItems && OnlyAltarAround(box) is { } altar)
+            if (mayHoldItems && AltarsAround(box) is [var altar]) // with several, either may go
                 wanted[altar] = new ProtectedObject { Entity = altar, Name = "Ancient Reliquary", Deny = GameplayActions.Break, AllowAdmins = false };
         }
         Protect(wanted);
@@ -97,13 +103,10 @@ public sealed class ReliquaryGuard(Logger log)
         catch (NotSupportedException) { return null; } // Kiln cannot read items in the first steps after a start
     }
 
-    /// <summary>The altar whose base keeps this box, or null when none or several do.</summary>
-    private static EntityId? OnlyAltarAround(EntityId box)
-    {
-        if (!Capabilities.Is("kiln.build") || World.Position(box) is not { } position) return null;
-        var bases = Build.Bases.Where(b => !b.Abandoned && b.Contains(position)).ToList();
-        return bases.Count == 1 ? bases[0].Altar : null;
-    }
+    /// <summary>The altars whose bases keep this box.</summary>
+    private static List<EntityId> AltarsAround(EntityId box) =>
+        !Capabilities.Is("kiln.build") || World.Position(box) is not { } position ? []
+        : [.. Build.Bases.Where(b => !b.Abandoned && b.Contains(position)).Select(b => b.Altar)];
 
     private void Protect(Dictionary<EntityId, ProtectedObject> wanted)
     {
