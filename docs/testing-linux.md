@@ -114,8 +114,9 @@ Join with the **Admin** password. Place a Flame Altar and a Workbench, and craft
 | 6 | Look for an upgrade option on the box and try it | None, or refused |
 | 7 | Fill your backpack, then take a stack out of the box | What does not fit stays in the box |
 | 8 | Place a few normal chests in the base and type `/reliquary empty` in chat | Everything moves to the chests |
-| 9 | Take all cores out too, pick up the Flame Altar, and try to set a core. Then place the altar again | Refused, with a message that no Flame Altar covers the box. With the altar back it works |
-| 9 | Pick up the empty box, place it again | It works |
+| 9 | Take a core from the chests into your backpack. Pick up the Flame Altar and try to set the core | Refused, with a message that no Flame Altar covers the box |
+| 10 | Place the altar again, set the core, then take it out | Both work |
+| 11 | Pick up the empty box, place it again | It works |
 
 Do test 3 with something you can afford to lose: nobody, including Kiln's authors, has seen it run with a real player yet.
 

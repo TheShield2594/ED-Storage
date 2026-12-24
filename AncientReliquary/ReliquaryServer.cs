@@ -28,7 +28,7 @@ public sealed class ReliquaryServer : IDisposable
 
         // Each may be switched off by a game patch. Then we say so and go on without it.
         Try("the message about a full box", () => [Events.On<BuildEvent>(OnBuild)]);
-        Try("the message about sockets", () => [Events.On<ContainerTransferEvent>(OnTransfer, receiveCanceled: true)]);
+        _guard.SeesMoves = Try("watching the chest's own screen", () => [Events.On<ContainerTransferEvent>(OnTransfer, receiveCanceled: true)]);
         Try("blocking the chest upgrade", () => [Events.On<ContainerActionEvent>(OnContainerAction)]);
         _guard.KeepsBases = Try("blocking a base from being abandoned", () => [Events.On<AltarActionEvent>(OnAltarAction)]);
         Try("drops from Ancient creatures", () => [Events.On<EntityDeathEvent>(_finds.OnDeath)]);

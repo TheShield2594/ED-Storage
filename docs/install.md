@@ -51,7 +51,10 @@ Players have reported Kiln working on G-Portal. We have not tried it, and neithe
 **All three must be there, and no line with `EMERGENCY`, `Off on this game version` or `NOT`** from Ancient Reliquary. What to do if there is one:
 
 - **`EMERGENCY`: stop the server at once.** Boxes, cores or big stacks are already missing from the running world, and every save makes that final. Follow [If the box vanished](#if-the-box-vanished), and send me the log. This holds for every start, also after an update.
-- **`Off on this game version` or `NOT`:** nothing is lost. Put nothing into a box and send me the log.
+- **`Off on this game version` or `NOT`:** nothing is lost yet, but the Flame Altar around a filled box may no longer be held. Without its altar, a box and its items are gone at the next restart. So:
+  1. Tell everyone to leave all Flame Altars alone and to put nothing into a box.
+  2. Empty every box with `/reliquary empty`, or by hand if that does not work. If neither works, stop the server.
+  3. Send me the log.
 
 If there is no `kiln.log` at all, ask G-Portal's support to set `WINEDLLOVERRIDES` to `dinput8=n,b`.
 

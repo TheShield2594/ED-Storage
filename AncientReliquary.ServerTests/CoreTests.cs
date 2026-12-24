@@ -55,6 +55,12 @@ public sealed partial class ServerTestsMod
         // The game drops whatever stands outside a base, so nothing may go into a box there.
         Assert.True(guard.WhyNotFill(box)?.StartsWith("Storing is off") == true, "nothing goes in while a base could be abandoned");
         guard.KeepsBases = true;
+        Assert.True(guard.WhyNotFill(box)?.StartsWith("Storing is off") == true, "nor while moves on the chest's own screen go unseen");
+        guard.Step();
+        Assert.True(Gameplay.ProtectedObjects.Any(p => p.Object.Entity == box && p.Active && p.Object.Slots == null), "that screen is locked then");
+        guard.SeesMoves = true;
+        guard.Step();
+        Assert.False(Gameplay.ProtectedObjects.Any(p => p.Object.Entity == box && p.Active && p.Object.Slots == null), "and open again");
         Assert.True(guard.WhyNotFill(box) == null, "a box in a base may be filled");
         PlayerBase home = Build.Bases.First(b => b.Contains(World.Position(box)!.Value));
         var outside = new WorldPosition(home.Center.X + home.Half.X + 10, World.Position(box)!.Value.Y, home.Center.Z);
